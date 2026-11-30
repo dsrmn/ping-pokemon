@@ -4,7 +4,7 @@
   "monitored": false
  },
  "Fixed": {
-  "cards": 14392,
+  "cards": 14412,
   "monitored": false
  },
  "Uncommon": {
@@ -12,7 +12,7 @@
   "monitored": false
  },
  "Promo": {
-  "cards": 7945,
+  "cards": 7955,
   "monitored": false
  },
  "Ultra Rare": {
@@ -24,7 +24,7 @@
   "monitored": false
  },
  "Rare": {
-  "cards": 3816,
+  "cards": 3822,
   "monitored": false
  },
  "Secret Rare": {
@@ -32,7 +32,7 @@
   "monitored": true
  },
  "Illustration Rare": {
-  "cards": 1501,
+  "cards": 1502,
   "monitored": true
  },
  "Shiny Holo Rare": {

@@ -1,7 +1,7 @@
 {
  "version": 2,
  "fingerprint": "ab945f73a19d",
- "built_at": "2026-11-23T13:05:29+00:00",
+ "built_at": "2026-11-30T14:00:50+00:00",
  "expansions": {
   "1471": {
    "name": "League Promos",
@@ -10588,24 +10588,30 @@
    "blueprints": {
     "139938": {
      "name": "Charmander Lv.10",
-     "number": "090/092",
+     "number": "090",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/139938/show_charmander-rare-ultra-90-092-jp-intense-fight-in-the-destroyed-sky.png",
-     "cm_ids": []
+     "cm_ids": [
+      690649
+     ]
     },
     "139939": {
      "name": "Charmeleon Lv.32",
-     "number": "091/092",
+     "number": "091",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/139939/show_charmeleon-rare-ultra-91-092-jp-intense-fight-in-the-destroyed-sky.png",
-     "cm_ids": []
+     "cm_ids": [
+      690650
+     ]
     },
     "139940": {
-     "name": "Charizard",
-     "number": "092/092",
+     "name": "Charizard Lv.76",
+     "number": "092",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/139940/show_charizard-rare-ultra-92-092-jp-intense-fight-in-the-destroyed-sky.png",
-     "cm_ids": []
+     "cm_ids": [
+      690651
+     ]
     }
    }
   },
@@ -11158,38 +11164,48 @@
    "blueprints": {
     "139447": {
      "name": "Kyurem ex",
-     "number": "053/052",
+     "number": "053",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/139447/show_kyurem-ex-rare-secret-53-052-jp-hail-blizzard.jpg",
-     "cm_ids": []
+     "cm_ids": [
+      569591
+     ]
     },
     "139448": {
      "name": "Groudon ex",
-     "number": "054/052",
+     "number": "054",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/139448/show_groudon-ex-rare-secret-54-052-jp-hail-blizzard.jpg",
-     "cm_ids": []
+     "cm_ids": [
+      569592
+     ]
     },
     "139449": {
      "name": "Regigigas ex",
      "number": "055",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/139449/show_regigigas-ex-rare-secret-55-052-jp-hail-blizzard.jpg",
-     "cm_ids": []
+     "cm_ids": [
+      569593
+     ]
     },
     "139450": {
      "name": "Emboar",
-     "number": "056/052",
+     "number": "056",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/139450/show_emboar-rare-ultra-56-052-jp-hail-blizzard.png",
-     "cm_ids": []
+     "cm_ids": [
+      569594
+     ]
     },
     "139451": {
      "name": "Chandelure",
-     "number": "057/052",
+     "number": "057",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/139451/show_chandelure-rare-ultra-57-052-jp-hail-blizzard.jpg",
-     "cm_ids": []
+     "cm_ids": [
+      569595
+     ]
     }
    }
   },
@@ -11903,71 +11919,91 @@
      "name": "Charizard ex",
      "number": "081",
      "rarity": "Secret Rare",
-     "image": "https://www.cardtrader.com/uploads/blueprints/image/144312/show_charizard-ex-rare-secret-81-080-jp-wild-blaze.png",
-     "cm_ids": []
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/144312/show_144312-charizard-ex-secret-rare-081-080-wild-blaze.jpg",
+     "cm_ids": [
+      564384
+     ]
     },
     "144313": {
      "name": "Magnezone ex",
      "number": "082",
      "rarity": "Secret Rare",
-     "image": "https://www.cardtrader.com/uploads/blueprints/image/144313/show_magnezone-ex-rare-secret-82-080-jp-wild-blaze.png",
-     "cm_ids": []
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/144313/show_144313-magnezone-ex-secret-rare-082-080-wild-blaze.jpg",
+     "cm_ids": [
+      564385
+     ]
     },
     "144314": {
      "name": "Toxicroak ex",
      "number": "083",
      "rarity": "Secret Rare",
-     "image": "https://www.cardtrader.com/uploads/blueprints/image/144314/show_toxicroak-ex-rare-secret-83-080-jp-wild-blaze.png",
-     "cm_ids": []
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/144314/show_144314-toxicroak-ex-secret-rare-083-080-wild-blaze.jpg",
+     "cm_ids": [
+      564386
+     ]
     },
     "144315": {
      "name": "Kangaskhan ex",
      "number": "084",
      "rarity": "Secret Rare",
-     "image": "https://www.cardtrader.com/uploads/blueprints/image/144315/show_kangaskhanex-rare-secret-84-080-jp-wild-blaze.png",
-     "cm_ids": []
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/144315/show_144315-kangaskhan-ex-secret-rare-084-080-wild-blaze.jpg",
+     "cm_ids": [
+      564387
+     ]
     },
     "144316": {
      "name": "Lysandre",
      "number": "085",
      "rarity": "Secret Rare",
-     "image": "https://www.cardtrader.com/uploads/blueprints/image/144316/show_lysandre-rare-secret-85-080-jp-wild-blaze.png",
-     "cm_ids": []
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/144316/show_144316-lysandre-secret-rare-085-080-wild-blaze.jpg",
+     "cm_ids": [
+      564388
+     ]
     },
     "144317": {
      "name": "Pokémon Center Lady",
      "number": "086",
      "rarity": "Secret Rare",
-     "image": "https://www.cardtrader.com/uploads/blueprints/image/144317/show_pokemon-center-lady-rare-secret-86-080-jp-wild-blaze.png",
-     "cm_ids": []
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/144317/show_144317-pokemon-center-lady-secret-rare-086-080-wild-blaze.jpg",
+     "cm_ids": [
+      564389
+     ]
     },
     "144318": {
      "name": "Pokémon Fan Club",
      "number": "087",
      "rarity": "Secret Rare",
-     "image": "https://www.cardtrader.com/uploads/blueprints/image/144318/show_pokemon-fan-club-rare-secret-87-080-jp-wild-blaze.png",
-     "cm_ids": []
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/144318/show_144318-pokemon-fan-club-secret-rare-087-080-wild-blaze.jpg",
+     "cm_ids": [
+      564390
+     ]
     },
     "144319": {
      "name": "M Charizard ex",
      "number": "088",
      "rarity": "Ultra Rare",
-     "image": "https://www.cardtrader.com/uploads/blueprints/image/144319/show_mega-charizard-ex-rare-ultra-88-080-jp-wild-blaze.png",
-     "cm_ids": []
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/144319/show_144319-m-charizard-ex-ultra-rare-088-080-wild-blaze.jpg",
+     "cm_ids": [
+      564391
+     ]
     },
     "144320": {
      "name": "M Charizard ex",
      "number": "089",
      "rarity": "Ultra Rare",
-     "image": "https://www.cardtrader.com/uploads/blueprints/image/144320/show_mega-charizard-ex-rare-ultra-89-080-jp-wild-blaze.png",
-     "cm_ids": []
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/144320/show_144320-m-charizard-ex-ultra-rare-089-080-wild-blaze.jpg",
+     "cm_ids": [
+      564392
+     ]
     },
     "144321": {
      "name": "M Kangaskhan ex",
      "number": "090",
      "rarity": "Ultra Rare",
-     "image": "https://www.cardtrader.com/uploads/blueprints/image/144321/show_mega-kangaskhan-ex-rare-ultra-90-080-jp-wild-blaze.png",
-     "cm_ids": []
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/144321/show_144321-m-kangaskhan-ex-ultra-rare-090-080-wild-blaze.jpg",
+     "cm_ids": [
+      564393
+     ]
     }
    }
   },
@@ -12955,38 +12991,48 @@
    "blueprints": {
     "138293": {
      "name": "Volcanion EX",
-     "number": "055/054",
+     "number": "055",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/138293/show_volcanion-ex-rare-secret-55-054-jp-fever-burst-fighter.png",
-     "cm_ids": []
+     "cm_ids": [
+      562673
+     ]
     },
     "138294": {
      "name": "Steelix ex",
      "number": "056",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/138294/show_steelix-ex-rare-secret-56-054-jp-fever-burst-fighter.jpg",
-     "cm_ids": []
+     "cm_ids": [
+      562674
+     ]
     },
     "138295": {
      "name": "M Steelix ex",
      "number": "057",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/138295/show_mega-steelix-ex-rare-secret-57-054-jp-fever-burst-fighter.jpg",
-     "cm_ids": []
+     "cm_ids": [
+      562675
+     ]
     },
     "138296": {
      "name": "Pokémon Ranger",
-     "number": "058/054",
+     "number": "058",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/138296/show_pokemon-ranger-rare-secret-58-054-jp-fever-burst-fighter.jpg",
-     "cm_ids": []
+     "cm_ids": [
+      562676
+     ]
     },
     "138297": {
      "name": "Volcanion EX",
-     "number": "059/054",
+     "number": "059",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/138297/show_volcanion-ex-rare-ultra-59-054-jp-fever-burst-fighter.jpg",
-     "cm_ids": []
+     "cm_ids": [
+      562677
+     ]
     }
    }
   },
@@ -13050,112 +13096,144 @@
      "number": "088",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/138223/show_venusaur-ex-secret-rare-088-087-expansion-pack-20th-anniversary.jpg",
-     "cm_ids": []
+     "cm_ids": [
+      562544
+     ]
     },
     "138224": {
      "name": "M Venusaur ex",
      "number": "089",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/138224/show_m-venusaur-ex-secret-rare-089-087-expansion-pack-20th-anniversary.jpg",
-     "cm_ids": []
+     "cm_ids": [
+      562545
+     ]
     },
     "138225": {
      "name": "Charizard ex",
      "number": "090",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/138225/show_charizard-ex-secret-rare-090-087-expansion-pack-20th-anniversary.jpg",
-     "cm_ids": []
+     "cm_ids": [
+      562546
+     ]
     },
     "138226": {
      "name": "M Charizard ex",
      "number": "091",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/138226/show_m-charizard-ex-secret-rare-091-087-expansion-pack-20th-anniversary.jpg",
-     "cm_ids": []
+     "cm_ids": [
+      562547
+     ]
     },
     "138227": {
      "name": "Blastoise ex",
      "number": "092",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/138227/show_blastoise-ex-secret-rare-092-087-expansion-pack-20th-anniversary.jpg",
-     "cm_ids": []
+     "cm_ids": [
+      562548
+     ]
     },
     "138228": {
      "name": "M Blastoise ex",
      "number": "093",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/138228/show_m-blastoise-ex-secret-rare-093-087-expansion-pack-20th-anniversary.jpg",
-     "cm_ids": []
+     "cm_ids": [
+      562549
+     ]
     },
     "138229": {
      "name": "Pikachu ex",
      "number": "094",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/138229/show_pikachu-ex-secret-rare-094-087-expansion-pack-20th-anniversary.jpg",
-     "cm_ids": []
+     "cm_ids": [
+      562550
+     ]
     },
     "138230": {
      "name": "Mewtwo ex",
      "number": "095",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/138230/show_mewtwo-ex-secret-rare-095-087-expansion-pack-20th-anniversary.jpg",
-     "cm_ids": []
+     "cm_ids": [
+      562551
+     ]
     },
     "138231": {
      "name": "Pidgeot ex",
      "number": "096",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/138231/show_pidgeot-ex-secret-rare-096-087-expansion-pack-20th-anniversary.jpg",
-     "cm_ids": []
+     "cm_ids": [
+      562552
+     ]
     },
     "138232": {
      "name": "M Pidgeot ex",
      "number": "097",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/138232/show_m-pidgeot-ex-secret-rare-097-087-expansion-pack-20th-anniversary.jpg",
-     "cm_ids": []
+     "cm_ids": [
+      562553
+     ]
     },
     "138233": {
      "name": "Dragonite ex",
      "number": "098",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/138233/show_dragonite-ex-secret-rare-098-087-expansion-pack-20th-anniversary.jpg",
-     "cm_ids": []
+     "cm_ids": [
+      562554
+     ]
     },
     "138234": {
      "name": "Misty's Determination",
      "number": "099",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/138234/show_misty-s-determination-secret-rare-099-087-expansion-pack-20th-anniversary.jpg",
-     "cm_ids": []
+     "cm_ids": [
+      562555
+     ]
     },
     "138235": {
      "name": "Brock's Grit",
      "number": "100",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/138235/show_brock-s-grit-secret-rare-100-087-expansion-pack-20th-anniversary.jpg",
-     "cm_ids": []
+     "cm_ids": [
+      562556
+     ]
     },
     "138236": {
      "name": "Exeggutor",
      "number": "101",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/138236/show_exeggutor-secret-rare-101-087-expansion-pack-20th-anniversary.jpg",
-     "cm_ids": []
+     "cm_ids": [
+      562557
+     ]
     },
     "138237": {
      "name": "Imakuni?'s Doduo",
      "number": "102",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/138237/show_imakuni-s-doduo-secret-rare-102-087-expansion-pack-20th-anniversary.jpg",
-     "cm_ids": []
+     "cm_ids": [
+      562558
+     ]
     },
     "138238": {
      "name": "Here Comes Team Rocket!",
      "number": "103",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/138238/show_here-comes-team-rocket-secret-rare-103-087-expansion-pack-20th-anniversary.jpg",
-     "cm_ids": []
+     "cm_ids": [
+      562559
+     ]
     }
    }
   },
@@ -13751,14 +13829,16 @@
    "blueprints": {
     "143813": {
      "name": "Charizard GX",
-     "number": "011/051",
+     "number": "011",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143813/show_charizard-gx-rare-holo-11-051-jp-to-have-seen-the-battle-rainbow.png",
-     "cm_ids": []
+     "cm_ids": [
+      561075
+     ]
     },
     "143814": {
      "name": "Ho-Oh GX",
-     "number": "012/051",
+     "number": "012",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143814/show_ho-oh-gx-rare-holo-12-051-jp-to-have-seen-the-battle-rainbow.png",
      "cm_ids": [
@@ -13767,108 +13847,138 @@
     },
     "143835": {
      "name": "Alolan Muk GX",
-     "number": "033/051",
+     "number": "033",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143835/show_alolan-muk-gx-rare-holo-33-051-jp-to-have-seen-the-battle-rainbow.png",
-     "cm_ids": []
+     "cm_ids": [
+      561097
+     ]
     },
     "143842": {
      "name": "Noivern GX",
-     "number": "040/051",
+     "number": "040",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143842/show_noivern-gx-rare-holo-40-051-jp-to-have-seen-the-battle-rainbow.png",
-     "cm_ids": []
+     "cm_ids": [
+      561104
+     ]
     },
     "143854": {
      "name": "Charizard GX",
-     "number": "052/051",
+     "number": "052",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143854/show_charizard-gx-rare-secret-52-051-jp-to-have-seen-the-battle-rainbow.png",
-     "cm_ids": []
+     "cm_ids": [
+      561116
+     ]
     },
     "143855": {
      "name": "Ho-Oh GX",
-     "number": "053/051",
+     "number": "053",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143855/show_ho-oh-gx-rare-secret-53-051-jp-to-have-seen-the-battle-rainbow.png",
-     "cm_ids": []
+     "cm_ids": [
+      561117
+     ]
     },
     "143856": {
      "name": "Alolan Muk GX",
-     "number": "054/051",
+     "number": "054",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143856/show_alolan-muk-gx-rare-secret-54-051-jp-to-have-seen-the-battle-rainbow.png",
-     "cm_ids": []
+     "cm_ids": [
+      561118
+     ]
     },
     "143857": {
      "name": "Noivern GX",
-     "number": "055/051",
+     "number": "055",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143857/show_noivern-gx-rare-secret-55-051-jp-to-have-seen-the-battle-rainbow.png",
-     "cm_ids": []
+     "cm_ids": [
+      561119
+     ]
     },
     "143858": {
      "name": "Kiawe",
-     "number": "056/051",
+     "number": "056",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143858/show_kiawe-rare-secret-56-051-jp-to-have-seen-the-battle-rainbow.png",
-     "cm_ids": []
+     "cm_ids": [
+      561120
+     ]
     },
     "143859": {
      "name": "Plumeria",
-     "number": "057/051",
+     "number": "057",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143859/show_plumeria-rare-secret-57-051-jp-to-have-seen-the-battle-rainbow.png",
-     "cm_ids": []
+     "cm_ids": [
+      561121
+     ]
     },
     "143860": {
      "name": "Charizard GX",
      "number": "058",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143860/show_charizard-gx-rare-rainbow-58-051-jp-to-have-seen-the-battle-rainbow.png",
-     "cm_ids": []
+     "cm_ids": [
+      561122
+     ]
     },
     "143861": {
      "name": "Ho-Oh GX",
      "number": "059",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143861/show_ho-oh-gx-rare-rainbow-59-051-jp-to-have-seen-the-battle-rainbow.png",
-     "cm_ids": []
+     "cm_ids": [
+      561123
+     ]
     },
     "143862": {
      "name": "Alolan Muk GX",
-     "number": "060/051",
+     "number": "060",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143862/show_alolan-muk-gx-rare-rainbow-60-051-jp-to-have-seen-the-battle-rainbow.png",
-     "cm_ids": []
+     "cm_ids": [
+      561124
+     ]
     },
     "143863": {
      "name": "Noivern GX",
-     "number": "061/051",
+     "number": "061",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143863/show_noivern-gx-rare-rainbow-61-051-jp-to-have-seen-the-battle-rainbow.png",
-     "cm_ids": []
+     "cm_ids": [
+      561125
+     ]
     },
     "143864": {
      "name": "Escape Rope",
-     "number": "062/051",
+     "number": "062",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143864/show_escape-rope-rare-ultra-62-051-jp-to-have-seen-the-battle-rainbow.png",
-     "cm_ids": []
+     "cm_ids": [
+      561126
+     ]
     },
     "143865": {
      "name": "Bodybuilding Dumbbells",
-     "number": "063/051",
+     "number": "063",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143865/show_bodybuilding-dumbbells-rare-ultra-63-051-jp-to-have-seen-the-battle-rainbow.png",
-     "cm_ids": []
+     "cm_ids": [
+      561127
+     ]
     },
     "143866": {
      "name": "Fire Energy",
      "number": "064",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143866/show_fire-energy-rare-ultra-64-051-jp-to-have-seen-the-battle-rainbow.png",
-     "cm_ids": []
+     "cm_ids": [
+      561128
+     ]
     }
    }
   },
@@ -15132,14 +15242,16 @@
    "blueprints": {
     "143388": {
      "name": "Celebi & Venusaur GX",
-     "number": "001/095",
+     "number": "001",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143388/show_celebi-venusaur-tag-team-gx-rare-holo-1-095-jp-tag-bolt.png",
-     "cm_ids": []
+     "cm_ids": [
+      558279
+     ]
     },
     "143406": {
      "name": "Magikarp & Wailord GX",
-     "number": "019/095",
+     "number": "019",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143406/show_magikarp-wailord-tag-team-gx-rare-holo-19-095-jp-tag-bolt.png",
      "cm_ids": [
@@ -15148,31 +15260,39 @@
     },
     "143418": {
      "name": "Pikachu & Zekrom GX",
-     "number": "031/095",
+     "number": "031",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143418/show_pikachu-zekrom-tag-team-gx-rare-holo-31-095-jp-tag-bolt.png",
-     "cm_ids": []
+     "cm_ids": [
+      558309
+     ]
     },
     "143425": {
      "name": "Gengar & Mimikyu GX",
-     "number": "038/095",
+     "number": "038",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143425/show_gengar-mimikyu-tag-team-gx-rare-holo-38-095-jp-tag-bolt.png",
-     "cm_ids": []
+     "cm_ids": [
+      558329
+     ]
     },
     "143448": {
      "name": "Latias & Latios Tag Team GX",
-     "number": "060/095",
+     "number": "060",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143448/show_latias-latios-tag-team-gx-rare-holo-60-095-jp-tag-bolt.png",
-     "cm_ids": []
+     "cm_ids": [
+      558386
+     ]
     },
     "143454": {
      "name": "Eevee & Snorlax GX",
-     "number": "066/095",
+     "number": "066",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143454/show_eevee-snorlax-tag-team-gx-rare-holo-66-095-jp-tag-bolt.png",
-     "cm_ids": []
+     "cm_ids": [
+      558416
+     ]
     },
     "143484": {
      "name": "Celebi & Venusaur GX",
@@ -15185,10 +15305,12 @@
     },
     "143485": {
      "name": "Celebi & Venusaur GX",
-     "number": "097/095",
+     "number": "097",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143485/show_celebi-venusaur-tag-team-gx-rare-secret-97-095-jp-tag-bolt.png",
-     "cm_ids": []
+     "cm_ids": [
+      558472
+     ]
     },
     "143486": {
      "name": "Magikarp & Wailord GX",
@@ -16473,49 +16595,61 @@
    "blueprints": {
     "143316": {
      "name": "Dhelmise V",
-     "number": "004/060",
+     "number": "004",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143316/show_dhelmise-v-rare-holo-4-060-jp-sword.png",
-     "cm_ids": []
+     "cm_ids": [
+      466944
+     ]
     },
     "143326": {
      "name": "Lapras V",
-     "number": "014/060",
+     "number": "014",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143326/show_lapras-v-rare-holo-14-060-jp-sword.png",
-     "cm_ids": []
+     "cm_ids": [
+      466999
+     ]
     },
     "143327": {
      "name": "Lapras VMAX",
-     "number": "015/060",
+     "number": "015",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143327/show_lapras-vmax-rare-holo-15-060-jp-sword.png",
-     "cm_ids": []
+     "cm_ids": [
+      467014
+     ]
     },
     "143338": {
      "name": "Wobbuffet V",
-     "number": "026/060",
+     "number": "026",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143338/show_wobbuffet-v-rare-holo-26-060-jp-sword.png",
-     "cm_ids": []
+     "cm_ids": [
+      467069
+     ]
     },
     "143346": {
      "name": "Stonjourner V",
-     "number": "034/060",
+     "number": "034",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143346/show_stonjourner-v-rare-holo-34-060-jp-sword.png",
-     "cm_ids": []
+     "cm_ids": [
+      467119
+     ]
     },
     "143347": {
      "name": "Stonjourner VMAX",
-     "number": "035/060",
+     "number": "035",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143347/show_stonjourner-vmax-rare-holo-35-060-jp-sword.png",
-     "cm_ids": []
+     "cm_ids": [
+      467134
+     ]
     },
     "143358": {
      "name": "Zacian V",
-     "number": "046/060",
+     "number": "046",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143358/show_zacian-v-rare-holo-46-060-jp-sword.png",
      "cm_ids": [
@@ -16524,38 +16658,48 @@
     },
     "143363": {
      "name": "Cramorant V",
-     "number": "051/060",
+     "number": "051",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143363/show_cramorant-v-rare-holo-51-060-jp-sword.png",
-     "cm_ids": []
+     "cm_ids": [
+      467234
+     ]
     },
     "143373": {
      "name": "Dhelmise V",
-     "number": "061/060",
+     "number": "061",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143373/show_dhelmise-v-rare-secret-61-060-jp-sword.png",
-     "cm_ids": []
+     "cm_ids": [
+      466949
+     ]
     },
     "143374": {
      "name": "Lapras V",
      "number": "062",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143374/show_lapras-v-rare-secret-62-060-jp-sword.png",
-     "cm_ids": []
+     "cm_ids": [
+      467004
+     ]
     },
     "143375": {
      "name": "Wobbuffet V",
      "number": "063",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143375/show_wobbuffet-v-rare-secret-63-060-jp-sword.png",
-     "cm_ids": []
+     "cm_ids": [
+      467074
+     ]
     },
     "143376": {
      "name": "Stonjourner V",
      "number": "064",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143376/show_stonjourner-v-rare-secret-64-060-jp-sword.png",
-     "cm_ids": []
+     "cm_ids": [
+      467124
+     ]
     },
     "143377": {
      "name": "Zacian V",
@@ -16571,53 +16715,67 @@
      "number": "066",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143378/show_cramorant-v-rare-secret-66-060-jp-sword.png",
-     "cm_ids": []
+     "cm_ids": [
+      467239
+     ]
     },
     "143379": {
      "name": "Professor's Research - Professor Magnolia",
      "number": "067",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143379/show_professor-s-research-rare-secret-67-060-jp-sword.png",
-     "cm_ids": []
+     "cm_ids": [
+      467304
+     ]
     },
     "143380": {
      "name": "Bede",
      "number": "068",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143380/show_bede-rare-secret-68-060-jp-sword.png",
-     "cm_ids": []
+     "cm_ids": [
+      467319
+     ]
     },
     "143381": {
      "name": "Lapras VMAX",
-     "number": "069/060",
+     "number": "069",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143381/show_lapras-vmax-rare-rainbow-69-060-jp-sword.png",
-     "cm_ids": []
+     "cm_ids": [
+      467009
+     ]
     },
     "143382": {
      "name": "Stonjourner VMAX",
-     "number": "070/060",
+     "number": "070",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143382/show_stonjourner-vmax-rare-rainbow-70-060-jp-sword.png",
-     "cm_ids": []
+     "cm_ids": [
+      467129
+     ]
     },
     "143383": {
      "name": "Professor's Research - Professor Magnolia",
      "number": "071",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143383/show_professor-s-research-rare-rainbow-71-060-jp-sword.png",
-     "cm_ids": []
+     "cm_ids": [
+      467309
+     ]
     },
     "143384": {
      "name": "Bede",
-     "number": "072/060",
+     "number": "072",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143384/show_bede-rare-rainbow-72-060-jp-sword.png",
-     "cm_ids": []
+     "cm_ids": [
+      467314
+     ]
     },
     "143385": {
      "name": "Zacian V",
-     "number": "073/060",
+     "number": "073",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143385/show_zacian-v-rare-ultra-73-060-jp-sword.png",
      "cm_ids": [
@@ -16626,17 +16784,21 @@
     },
     "143386": {
      "name": "Ordinary Rod",
-     "number": "074/060",
+     "number": "074",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143386/show_ordinary-rod-rare-ultra-74-060-jp-sword.png",
-     "cm_ids": []
+     "cm_ids": [
+      467259
+     ]
     },
     "143387": {
      "name": "Air Balloon",
-     "number": "075/060",
+     "number": "075",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/143387/show_air-balloon-rare-ultra-75-060-jp-sword.png",
-     "cm_ids": []
+     "cm_ids": [
+      467279
+     ]
     }
    }
   },
@@ -16646,28 +16808,34 @@
    "blueprints": {
     "142212": {
      "name": "Torkoal V",
-     "number": "006/060",
+     "number": "006",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/142212/show_torkoal-v-rare-holo-6-060-jp-shield.png",
-     "cm_ids": []
+     "cm_ids": [
+      467384
+     ]
     },
     "142225": {
      "name": "Morpeko V",
-     "number": "019/060",
+     "number": "019",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/142225/show_morpeko-v-rare-holo-19-060-jp-shield.png",
-     "cm_ids": []
+     "cm_ids": [
+      467454
+     ]
     },
     "142226": {
      "name": "Morpeko VMAX",
-     "number": "020/060",
+     "number": "020",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/142226/show_morpeko-vmax-rare-holo-20-060-jp-shield.png",
-     "cm_ids": []
+     "cm_ids": [
+      467469
+     ]
     },
     "142231": {
      "name": "Indeedee V",
-     "number": "025/060",
+     "number": "025",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/142231/show_indeedee-v-rare-holo-25-060-jp-shield.png",
      "cm_ids": [
@@ -16676,14 +16844,16 @@
     },
     "142242": {
      "name": "Sableye V",
-     "number": "036/060",
+     "number": "036",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/142242/show_sableye-v-rare-holo-36-060-jp-shield.png",
-     "cm_ids": []
+     "cm_ids": [
+      467559
+     ]
     },
     "142251": {
      "name": "Zamazenta V",
-     "number": "044/060",
+     "number": "044",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/142251/show_zamazenta-v-rare-holo-44-060-jp-shield.png",
      "cm_ids": [
@@ -16692,14 +16862,16 @@
     },
     "142252": {
      "name": "Snorlax V",
-     "number": "045/060",
+     "number": "045",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/142252/show_snorlax-v-rare-holo-45-060-jp-shield.png",
-     "cm_ids": []
+     "cm_ids": [
+      467619
+     ]
     },
     "142253": {
      "name": "Snorlax VMAX",
-     "number": "046/060",
+     "number": "046",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/142253/show_snorlax-vmax-rare-holo-46-060-jp-shield.png",
      "cm_ids": [
@@ -16708,17 +16880,21 @@
     },
     "142268": {
      "name": "Torkoal V",
-     "number": "061/060",
+     "number": "061",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/142268/show_torkoal-v-rare-secret-61-060-jp-shield.png",
-     "cm_ids": []
+     "cm_ids": [
+      467389
+     ]
     },
     "142269": {
      "name": "Morpeko V",
-     "number": "062/060",
+     "number": "062",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/142269/show_morpeko-v-rare-secret-62-060-jp-shield.png",
-     "cm_ids": []
+     "cm_ids": [
+      467459
+     ]
     },
     "142270": {
      "name": "Indeedee V",
@@ -16734,7 +16910,9 @@
      "number": "064",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/142271/show_sableye-v-rare-secret-64-060-jp-shield.png",
-     "cm_ids": []
+     "cm_ids": [
+      467564
+     ]
     },
     "142272": {
      "name": "Zamazenta V",
@@ -16750,32 +16928,40 @@
      "number": "066",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/142273/show_snorlax-v-rare-secret-66-060-jp-shield.png",
-     "cm_ids": []
+     "cm_ids": [
+      467624
+     ]
     },
     "142274": {
      "name": "Team Yell Grunt",
      "number": "067",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/142274/show_team-yell-grunt-rare-secret-67-060-jp-shield.png",
-     "cm_ids": []
+     "cm_ids": [
+      467724
+     ]
     },
     "142275": {
      "name": "Marnie",
      "number": "068",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/142275/show_marnie-rare-secret-68-060-jp-shield.png",
-     "cm_ids": []
+     "cm_ids": [
+      467744
+     ]
     },
     "142276": {
      "name": "Morpeko VMAX",
-     "number": "069/060",
+     "number": "069",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/142276/show_morpeko-vmax-rare-rainbow-69-060-jp-shield.png",
-     "cm_ids": []
+     "cm_ids": [
+      467464
+     ]
     },
     "142277": {
      "name": "Snorlax VMAX",
-     "number": "070/060",
+     "number": "070",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/142277/show_snorlax-vmax-rare-rainbow-70-060-jp-shield.png",
      "cm_ids": [
@@ -16784,21 +16970,25 @@
     },
     "142278": {
      "name": "Team Yell Grunt",
-     "number": "071/060",
+     "number": "071",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/142278/show_team-yell-grunt-rare-rainbow-71-060-jp-shield.png",
-     "cm_ids": []
+     "cm_ids": [
+      467729
+     ]
     },
     "142279": {
      "name": "Marnie",
-     "number": "072/060",
+     "number": "072",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/142279/show_marnie-rare-rainbow-72-060-jp-shield.png",
-     "cm_ids": []
+     "cm_ids": [
+      467739
+     ]
     },
     "142280": {
      "name": "Zamazenta V",
-     "number": "073/060",
+     "number": "073",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/142280/show_zamazenta-v-rare-ultra-73-060-jp-shield.png",
      "cm_ids": [
@@ -16807,17 +16997,21 @@
     },
     "142281": {
      "name": "Quick Ball",
-     "number": "074/060",
+     "number": "074",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/142281/show_quick-ball-rare-ultra-74-060-jp-shield.png",
-     "cm_ids": []
+     "cm_ids": [
+      467669
+     ]
     },
     "142282": {
      "name": "Metal Saucer",
-     "number": "075/060",
+     "number": "075",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/142282/show_metal-saucer-rare-ultra-75-060-jp-shield.png",
-     "cm_ids": []
+     "cm_ids": [
+      467689
+     ]
     }
    }
   },
@@ -17112,14 +17306,16 @@
    "blueprints": {
     "139737": {
      "name": "Houndoom V",
-     "number": "009/100",
+     "number": "009",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/139737/show_houndoom-v-rare-holo-9-100-jp-infinity-zone.png",
-     "cm_ids": []
+     "cm_ids": [
+      481144
+     ]
     },
     "139754": {
      "name": "Drednaw V",
-     "number": "026/100",
+     "number": "026",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/139754/show_drednaw-v-rare-holo-26-100-jp-infinity-zone.png",
      "cm_ids": [
@@ -17128,7 +17324,7 @@
     },
     "139755": {
      "name": "Drednaw VMAX",
-     "number": "027/100",
+     "number": "027",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/139755/show_drednaw-vmax-rare-holo-27-100-jp-infinity-zone.png",
      "cm_ids": [
@@ -17137,7 +17333,7 @@
     },
     "139771": {
      "name": "Galarian Cursola V",
-     "number": "043/100",
+     "number": "043",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/139771/show_galarian-cursola-v-rare-holo-43-100-jp-infinity-zone.png",
      "cm_ids": [
@@ -17146,14 +17342,16 @@
     },
     "139777": {
      "name": "Rhyperior V",
-     "number": "049/100",
+     "number": "049",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/139777/show_rhyperior-v-rare-holo-49-100-jp-infinity-zone.png",
-     "cm_ids": []
+     "cm_ids": [
+      481344
+     ]
     },
     "139781": {
      "name": "Crobat V",
-     "number": "053/100",
+     "number": "053",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/139781/show_crobat-v-rare-holo-53-100-jp-infinity-zone.png",
      "cm_ids": [
@@ -17162,7 +17360,7 @@
     },
     "139792": {
      "name": "Eternatus V",
-     "number": "064/100",
+     "number": "064",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/139792/show_eternatus-v-rare-holo-64-100-jp-infinity-zone.jpg",
      "cm_ids": [
@@ -17171,7 +17369,7 @@
     },
     "139793": {
      "name": "Eternatus VMAX",
-     "number": "065/100",
+     "number": "065",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/139793/show_eternatus-vmax-rare-holo-65-100-jp-infinity-zone.png",
      "cm_ids": [
@@ -17180,42 +17378,52 @@
     },
     "139794": {
      "name": "Scizor V",
-     "number": "066/100",
+     "number": "066",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/139794/show_scizor-v-rare-holo-66-100-jp-infinity-zone.png",
-     "cm_ids": []
+     "cm_ids": [
+      481429
+     ]
     },
     "139795": {
      "name": "Scizor VMAX",
-     "number": "067/100",
+     "number": "067",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/139795/show_scizor-vmax-rare-holo-67-100-jp-infinity-zone.png",
-     "cm_ids": []
+     "cm_ids": [
+      481434
+     ]
     },
     "139808": {
      "name": "Salamence V",
-     "number": "080/100",
+     "number": "080",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/139808/show_salamence-v-rare-holo-80-100-jp-infinity-zone.png",
-     "cm_ids": []
+     "cm_ids": [
+      481499
+     ]
     },
     "139809": {
      "name": "Salamence VMAX",
-     "number": "081/100",
+     "number": "081",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/139809/show_salamence-vmax-rare-holo-81-100-jp-infinity-zone.png",
-     "cm_ids": []
+     "cm_ids": [
+      481504
+     ]
     },
     "139829": {
      "name": "Houndoom V",
-     "number": "101/100",
+     "number": "101",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/139829/show_houndoom-v-rare-secret-101-100-jp-infinity-zone.png",
-     "cm_ids": []
+     "cm_ids": [
+      481604
+     ]
     },
     "139830": {
      "name": "Drednaw V",
-     "number": "102/100",
+     "number": "102",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/139830/show_drednaw-v-rare-secret-102-100-jp-infinity-zone.png",
      "cm_ids": [
@@ -17224,7 +17432,7 @@
     },
     "139831": {
      "name": "Galarian Cursola V",
-     "number": "103/100",
+     "number": "103",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/139831/show_galarian-cursola-v-rare-secret-103-100-jp-infinity-zone.png",
      "cm_ids": [
@@ -17233,14 +17441,16 @@
     },
     "139832": {
      "name": "Rhyperior V",
-     "number": "104/100",
+     "number": "104",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/139832/show_rhyperior-v-rare-secret-104-100-jp-infinity-zone.png",
-     "cm_ids": []
+     "cm_ids": [
+      481619
+     ]
     },
     "139833": {
      "name": "Crobat V",
-     "number": "105/100",
+     "number": "105",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/139833/show_crobat-v-rare-secret-105-100-jp-infinity-zone.png",
      "cm_ids": [
@@ -17249,7 +17459,7 @@
     },
     "139834": {
      "name": "Eternatus V",
-     "number": "106/100",
+     "number": "106",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/139834/show_eternatus-v-rare-secret-106-100-jp-infinity-zone.png",
      "cm_ids": [
@@ -17258,35 +17468,43 @@
     },
     "139835": {
      "name": "Scizor V",
-     "number": "107/100",
+     "number": "107",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/139835/show_scizor-v-rare-secret-107-100-jp-infinity-zone.png",
-     "cm_ids": []
+     "cm_ids": [
+      481634
+     ]
     },
     "139836": {
      "name": "Salamence V",
-     "number": "108/100",
+     "number": "108",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/139836/show_salamence-v-rare-secret-108-100-jp-infinity-zone.png",
-     "cm_ids": []
+     "cm_ids": [
+      481639
+     ]
     },
     "139837": {
      "name": "Piers",
-     "number": "109/100",
+     "number": "109",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/139837/show_piers-rare-secret-109-100-jp-infinity-zone.png",
-     "cm_ids": []
+     "cm_ids": [
+      481644
+     ]
     },
     "139838": {
      "name": "Rose",
-     "number": "110/100",
+     "number": "110",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/139838/show_chairman-rose-rare-secret-110-100-jp-infinity-zone.png",
-     "cm_ids": []
+     "cm_ids": [
+      481649
+     ]
     },
     "139839": {
      "name": "Drednaw VMAX",
-     "number": "111/100",
+     "number": "111",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/139839/show_drednaw-vmax-rare-rainbow-111-100-jp-infinity-zone.png",
      "cm_ids": [
@@ -17295,7 +17513,7 @@
     },
     "139840": {
      "name": "Eternatus VMAX",
-     "number": "112/100",
+     "number": "112",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/139840/show_eternatus-vmax-rare-rainbow-112-100-jp-infinity-zone.jpg",
      "cm_ids": [
@@ -17304,52 +17522,66 @@
     },
     "139841": {
      "name": "Scizor VMAX",
-     "number": "113/100",
+     "number": "113",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/139841/show_scizor-vmax-rare-rainbow-113-100-jp-infinity-zone.png",
-     "cm_ids": []
+     "cm_ids": [
+      481664
+     ]
     },
     "139842": {
      "name": "Salamence VMAX",
-     "number": "114/100",
+     "number": "114",
      "rarity": "Secret Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/139842/show_salamence-vmax-rare-rainbow-114-100-jp-infinity-zone.png",
-     "cm_ids": []
+     "cm_ids": [
+      481669
+     ]
     },
     "139843": {
      "name": "Piers",
-     "number": "115/100",
+     "number": "115",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/139843/show_piers-rare-rainbow-115-100-jp-infinity-zone.png",
-     "cm_ids": []
+     "cm_ids": [
+      481674
+     ]
     },
     "139844": {
      "name": "Rose",
-     "number": "116/100",
+     "number": "116",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/139844/show_chairman-rose-rare-rainbow-116-100-jp-infinity-zone.png",
-     "cm_ids": []
+     "cm_ids": [
+      481679
+     ]
     },
     "139845": {
      "name": "Coalossal",
-     "number": "117/100",
+     "number": "117",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/139845/show_coalossal-rare-ultra-117-100-jp-infinity-zone.png",
-     "cm_ids": []
+     "cm_ids": [
+      481684
+     ]
     },
     "139846": {
      "name": "Turbo Patch",
-     "number": "118/100",
+     "number": "118",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/139846/show_turbo-patch-rare-ultra-118-100-jp-infinity-zone.png",
-     "cm_ids": []
+     "cm_ids": [
+      481689
+     ]
     },
     "139847": {
      "name": "Capture Energy",
-     "number": "119/100",
+     "number": "119",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/139847/show_capture-energy-rare-ultra-119-100-jp-infinity-zone.png",
-     "cm_ids": []
+     "cm_ids": [
+      481694
+     ]
     }
    }
   },
@@ -83611,6 +83843,21 @@
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/366012/show_zoroark-black-bolt-stamped-062-086-prerelease-promos.jpg",
      "cm_ids": []
+    }
+   }
+  },
+  "4382": {
+   "name": "Retail Exclusive Promos",
+   "code": "promo-retail",
+   "blueprints": {
+    "424247": {
+     "name": "Archeops",
+     "number": "051",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/424247/show_424247-archeops-fossil-museum-exclusive-051-086-retail-exclusive-promos.jpg",
+     "cm_ids": [
+      889383
+     ]
     }
    }
   },
