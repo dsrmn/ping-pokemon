@@ -1,6 +1,6 @@
 {
  "Common": {
-  "cards": 15086,
+  "cards": 15124,
   "monitored": false
  },
  "Fixed": {
@@ -8,19 +8,19 @@
   "monitored": false
  },
  "Uncommon": {
-  "cards": 12172,
+  "cards": 12196,
   "monitored": false
  },
  "Promo": {
-  "cards": 7955,
+  "cards": 7961,
   "monitored": false
  },
  "Ultra Rare": {
-  "cards": 5549,
+  "cards": 5573,
   "monitored": true
  },
  "Holo Rare": {
-  "cards": 5412,
+  "cards": 5420,
   "monitored": false
  },
  "Rare": {
@@ -28,11 +28,11 @@
   "monitored": false
  },
  "Secret Rare": {
-  "cards": 2247,
+  "cards": 2248,
   "monitored": true
  },
  "Illustration Rare": {
-  "cards": 1502,
+  "cards": 1514,
   "monitored": true
  },
  "Shiny Holo Rare": {
@@ -40,7 +40,7 @@
   "monitored": false
  },
  "Special Illustration Rare": {
-  "cards": 880,
+  "cards": 886,
   "monitored": true
  },
  "Oversized": {

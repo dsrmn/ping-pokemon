@@ -1,7 +1,7 @@
 {
  "version": 2,
  "fingerprint": "ab945f73a19d",
- "built_at": "2026-11-30T14:00:50+00:00",
+ "built_at": "2026-12-07T13:47:52+00:00",
  "expansions": {
   "1471": {
    "name": "League Promos",
@@ -92324,7 +92324,7 @@
      "name": "Mewtwo ex",
      "number": "128",
      "rarity": "Special Illustration Rare",
-     "image": "https://www.cardtrader.com/uploads/blueprints/image/412471/show_412471-mewtwo-ex-special-illustration-rare-128-103-30th-celebration-jp.jpg",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/412471/show_412471-mewtwo-ex-special-illustration-rare-128-103-30th-celebration-jp(2).jpg",
      "cm_ids": [
       907893
      ]
@@ -92351,7 +92351,7 @@
      "name": "Gengar ex",
      "number": "131",
      "rarity": "Special Illustration Rare",
-     "image": "https://www.cardtrader.com/uploads/blueprints/image/412474/show_412474-gengar-ex-special-illustration-rare-131-103-30th-celebration-jp.jpg",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/412474/show_412474-gengar-ex-special-illustration-rare-131-103-30th-celebration-jp(2).jpg",
      "cm_ids": [
       907896
      ]
@@ -95708,11 +95708,400 @@
    "code": "m7",
    "blueprints": {
     "413899": {
-     "name": "Mega Lucario ex",
+     "name": "Mega Lucario Z ex",
      "number": "057",
      "rarity": "Ultra Rare",
-     "image": "https://www.cardtrader.com/uploads/blueprints/image/413899/show_413899-mega-lucario-ex-ultra-rare-057-078-aura-seeker.webp",
-     "cm_ids": []
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/413899/show_413899-mega-lucario-z-ex-ultra-rare-057-078-aura-seeker.jpg",
+     "cm_ids": [
+      925626
+     ]
+    },
+    "424956": {
+     "name": "Sceptile ex",
+     "number": "008",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/424956/show_424956-sceptile-ex-ultra-rare-008-078-aura-seeker.jpg",
+     "cm_ids": [
+      925570
+     ]
+    },
+    "424968": {
+     "name": "Floatzel ex",
+     "number": "020",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/424968/show_424968-floatzel-ex-ultra-rare-020-078-aura-seeker.jpg",
+     "cm_ids": [
+      925582
+     ]
+    },
+    "424978": {
+     "name": "Mega Absol Z ex",
+     "number": "030",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/424978/show_424978-mega-absol-z-ex-ultra-rare-030-078-aura-seeker.jpg",
+     "cm_ids": [
+      925592
+     ]
+    },
+    "424979": {
+     "name": "Sigilyph ex",
+     "number": "031",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/424979/show_424979-sigilyph-ex-ultra-rare-031-078-aura-seeker.jpg",
+     "cm_ids": [
+      925593
+     ]
+    },
+    "425002": {
+     "name": "Mega Glimmora ex",
+     "number": "054",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/425002/show_425002-mega-glimmora-ex-ultra-rare-054-078-aura-seeker.jpg",
+     "cm_ids": [
+      925623
+     ]
+    },
+    "425006": {
+     "name": "Togedemaru ex",
+     "number": "059",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/425006/show_425006-togedemaru-ex-059-078-aura-seeker.jpg",
+     "cm_ids": [
+      925628
+     ]
+    },
+    "425014": {
+     "name": "Mega Garchomp Z ex",
+     "number": "067",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/425014/show_425014-mega-garchomp-z-ex-ultra-rare-067-078-aura-seeker.jpg",
+     "cm_ids": [
+      925636
+     ]
+    },
+    "425026": {
+     "name": "Bellsprout",
+     "number": "079",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/425026/show_425026-bellsprout-illustration-rare-079-078-aura-seeker.jpg",
+     "cm_ids": [
+      926635
+     ]
+    },
+    "425027": {
+     "name": "Ninetales",
+     "number": "080",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/425027/show_425027-ninetales-illustration-rare-080-078-aura-seeker.jpg",
+     "cm_ids": [
+      926636
+     ]
+    },
+    "425028": {
+     "name": "Blastoise",
+     "number": "081",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/425028/show_425028-blastoise-illustration-rare-081-078-aura-seeker.jpg",
+     "cm_ids": [
+      926637
+     ]
+    },
+    "425029": {
+     "name": "Buizel",
+     "number": "082",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/425029/show_425029-buizel-illustration-rare-082-078-aura-seeker.jpg",
+     "cm_ids": [
+      926638
+     ]
+    },
+    "425030": {
+     "name": "Oranguru",
+     "number": "083",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/425030/show_425030-oranguru-illustration-rare-083-078-aura-seeker.jpg",
+     "cm_ids": [
+      926639
+     ]
+    },
+    "425031": {
+     "name": "Hatterene",
+     "number": "084",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/425031/show_425031-hatterene-illustration-rare-084-078-aura-seeker.jpg",
+     "cm_ids": [
+      926640
+     ]
+    },
+    "425032": {
+     "name": "Riolu",
+     "number": "085",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/425032/show_425032-riolu-illustration-rare-085-078-aura-seeker.jpg",
+     "cm_ids": [
+      926641
+     ]
+    },
+    "425033": {
+     "name": "Hawlucha",
+     "number": "086",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/425033/show_425033-hawlucha-illustration-rare-086-078-aura-seeker.jpg",
+     "cm_ids": [
+      926642
+     ]
+    },
+    "425034": {
+     "name": "Falinks",
+     "number": "087",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/425034/show_425034-falinks-illustration-rare-087-078-aura-seeker.jpg",
+     "cm_ids": [
+      926643
+     ]
+    },
+    "425035": {
+     "name": "Glimmet",
+     "number": "088",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/425035/show_425035-glimmet-illustration-rare-088-078-aura-seeker.jpg",
+     "cm_ids": [
+      926644
+     ]
+    },
+    "425036": {
+     "name": "Persian",
+     "number": "089",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/425036/show_425036-persian-illustration-rare-089-078-aura-seeker.jpg",
+     "cm_ids": [
+      926645
+     ]
+    },
+    "425037": {
+     "name": "Regigigas",
+     "number": "090",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/425037/show_425037-regigigas-illustration-rare-090-078-aura-seeker.jpg",
+     "cm_ids": [
+      926646
+     ]
+    },
+    "425038": {
+     "name": "Sceptile ex",
+     "number": "091",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/425038/show_425038-sceptile-ex-full-art-091-078-aura-seeker.jpg",
+     "cm_ids": [
+      926647
+     ]
+    },
+    "425039": {
+     "name": "Floatzel ex",
+     "number": "092",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/425039/show_425039-floatzel-ex-full-art-092-078-aura-seeker.jpg",
+     "cm_ids": [
+      926649
+     ]
+    },
+    "425040": {
+     "name": "Mega Absol Z ex",
+     "number": "093",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/425040/show_425040-mega-absol-z-ex-full-art-093-078-aura-seeker.jpg",
+     "cm_ids": [
+      926651
+     ]
+    },
+    "425041": {
+     "name": "Sigilyph ex",
+     "number": "094",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/425041/show_425041-sigilyph-ex-full-art-094-078-aura-seeker.jpg",
+     "cm_ids": [
+      926652
+     ]
+    },
+    "425042": {
+     "name": "Mega Glimmora ex",
+     "number": "095",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/425042/show_425042-mega-glimmora-ex-full-art-095-078-aura-seeker.jpg",
+     "cm_ids": [
+      926653
+     ]
+    },
+    "425043": {
+     "name": "Mega Lucario Z ex",
+     "number": "096",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/425043/show_425043-mega-lucario-z-ex-full-art-096-078-aura-seeker.jpg",
+     "cm_ids": [
+      926654
+     ]
+    },
+    "425044": {
+     "name": "Togedemaru ex",
+     "number": "097",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/425044/show_425044-togedemaru-ex-full-art-097-078-aura-seeker.jpg",
+     "cm_ids": [
+      926655
+     ]
+    },
+    "425045": {
+     "name": "Mega Garchomp Z ex",
+     "number": "098",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/425045/show_425045-mega-garchomp-z-ex-full-art-098-078-aura-seeker.jpg",
+     "cm_ids": [
+      926656
+     ]
+    },
+    "425046": {
+     "name": "Pokegear 3.0",
+     "number": "099",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/425046/show_425046-pokegear-3-0-ultra-rare-099-078-aura-seeker.jpg",
+     "cm_ids": [
+      926657
+     ]
+    },
+    "425047": {
+     "name": "Bonding Sash",
+     "number": "100",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/425047/show_425047-bonding-sash-ultra-rare-100-078-aura-seeker.jpg",
+     "cm_ids": [
+      926658
+     ]
+    },
+    "425048": {
+     "name": "Korrina's Seriousness",
+     "number": "101",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/425048/show_425048-korrina-s-seriousness-ultra-rare-101-078-aura-seeker.jpg",
+     "cm_ids": [
+      926659
+     ]
+    },
+    "425049": {
+     "name": "Crasher Wake's Fervor",
+     "number": "102",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/425049/show_425049-crasher-wake-s-fervor-ultra-rare-102-078-aura-seeker.jpg",
+     "cm_ids": [
+      926661
+     ]
+    },
+    "425050": {
+     "name": "Reporter",
+     "number": "103",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/425050/show_425050-reporter-ultra-rare-103-078-aura-seeker.jpg",
+     "cm_ids": [
+      926663
+     ]
+    },
+    "425051": {
+     "name": "Fighting Arena",
+     "number": "104",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/425051/show_425051-fighting-arena-ultra-rare-104-078-aura-seeker.jpg",
+     "cm_ids": [
+      926665
+     ]
+    },
+    "425052": {
+     "name": "Telepath Psychic Energy",
+     "number": "105",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/425052/show_425052-telepath-psychic-energy-ultra-rare-105-078-aura-seeker.jpg",
+     "cm_ids": [
+      926666
+     ]
+    },
+    "425053": {
+     "name": "Shadowy Darkess Energy",
+     "number": "106",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/425053/show_425053-shadowy-darkess-energy-ultra-rare-106-078-aura-seeker.jpg",
+     "cm_ids": [
+      926667
+     ]
+    },
+    "425054": {
+     "name": "Magnet Metal Energy",
+     "number": "107",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/425054/show_425054-magnet-metal-energy-ultra-rare-107-078-aura-seeker.jpg",
+     "cm_ids": [
+      926668
+     ]
+    },
+    "425055": {
+     "name": "Mega Absol Z ex",
+     "number": "108",
+     "rarity": "Special Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/425055/show_425055-mega-absol-z-ex-special-illustration-rare-108-078-aura-seeker.jpg",
+     "cm_ids": [
+      926669
+     ]
+    },
+    "425056": {
+     "name": "Sigilyph ex",
+     "number": "109",
+     "rarity": "Special Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/425056/show_425056-sigilyph-ex-special-illustration-rare-109-078-aura-seeker.jpg",
+     "cm_ids": [
+      926670
+     ]
+    },
+    "425057": {
+     "name": "Mega Lucario Z ex",
+     "number": "110",
+     "rarity": "Special Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/425057/show_425057-mega-lucario-z-ex-special-illustration-rare-110-078-aura-seeker.jpg",
+     "cm_ids": [
+      926671
+     ]
+    },
+    "425058": {
+     "name": "Mega Garchomp Z ex",
+     "number": "111",
+     "rarity": "Special Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/425058/show_425058-mega-garchomp-z-ex-special-illustration-rare-111-078-aura-seeker.jpg",
+     "cm_ids": [
+      926672
+     ]
+    },
+    "425059": {
+     "name": "Korrina's Seriousness",
+     "number": "112",
+     "rarity": "Special Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/425059/show_425059-korrina-s-seriousness-special-illustration-rare-112-078-aura-seeker.jpg",
+     "cm_ids": [
+      926673
+     ]
+    },
+    "425060": {
+     "name": "Crasher Wake's Fervor",
+     "number": "113",
+     "rarity": "Special Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/425060/show_425060-crasher-wake-s-fervor-special-illustration-rare-113-078-aura-seeker.jpg",
+     "cm_ids": [
+      926674
+     ]
+    },
+    "425061": {
+     "name": "Mega Lucario Z ex",
+     "number": "114",
+     "rarity": "Secret Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/425061/show_425061-mega-lucario-z-ex-gold-secret-rare-114-078-aura-seeker.jpg",
+     "cm_ids": [
+      926675
+     ]
     }
    }
   },
