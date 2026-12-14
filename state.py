@@ -49,9 +49,12 @@ def load_bot_state():
     return st
 
 
-def effective_discount(config, bot_state):
-    return bot_state["overrides"].get(
-        "discount_below_average_pct", config["deal_criteria"]["discount_below_average_pct"])
+def effective_profit(config, bot_state):
+    """(guadagno netto minimo in €, margine minimo in %) per segnalare un'occasione."""
+    crit = config["deal_criteria"]
+    ov = bot_state["overrides"]
+    return (ov.get("min_profit_eur", crit.get("min_profit_eur", 5)),
+            ov.get("min_profit_pct", crit.get("min_profit_pct", 10)))
 
 
 def load_sent_alerts():

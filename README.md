@@ -29,9 +29,15 @@ prezzo Cardmarket vengono saltate (elenco dei set non abbinati in
 `cardmarket_unmatched.json`). Il prezzo Cardmarket è unico per tutte le
 lingue e condizioni.
 
-**Occasione**: inserzione Cardtrader che costa
-- almeno `discount_below_average_pct`% meno del minimo Cardmarket (20%), **e**
-- almeno `min_saving_eur` in meno (1 €).
+**Occasione**: inserzione Cardtrader che, rivenduta su Cardmarket al prezzo
+minimo (`deal_criteria.sell_price`: `"low"`, oppure `"trend"`), lascia un
+**guadagno netto** di almeno `min_profit_eur` (5 €) **e** almeno
+`min_profit_pct`% del prezzo d'acquisto (10%):
+
+    guadagno = rivendita × (1 − cardmarket_fee_pct/100) − extra_cost_per_card_eur − prezzo Cardtrader
+
+con commissione Cardmarket `cardmarket_fee_pct` (5%) e un costo extra per
+carta `extra_cost_per_card_eur` (0,50 €: quota spedizione CT Zero, bustine).
 
 Le carte con minimo Cardmarket sotto `min_reference_eur` (2 €) vengono
 ignorate. Se anche la mediana delle inserzioni Cardtrader (stessa lingua) è
@@ -51,7 +57,8 @@ Il riepilogo serale usa il trend Cardmarket di 7 giorni prima.
 |---|---|
 | `/stato` | impostazioni e occasioni di oggi |
 | `/pausa` · `/riprendi` | ferma / riattiva le notifiche |
-| `/sconto 35` | sconto minimo in % (`/sconto` da solo = valore di config) |
+| `/guadagno 8` | guadagno netto minimo in € (`/guadagno` da solo = config) |
+| `/margine 15` | guadagno minimo in % del prezzo d'acquisto (`/margine` = config) |
 | `/minimo 5` | ignora le carte che valgono meno di 5 € (`/minimo` = config) |
 | `/escludi Nome carta` | non segnalare più quella carta (`/escludi` da solo = elenco) |
 | `/includi Nome carta` | toglila dagli esclusi |

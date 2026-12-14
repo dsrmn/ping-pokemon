@@ -3,17 +3,20 @@ Esegue UNA scansione dei prezzi Cardtrader delle carte Pokémon Double Rare o
 superiore (cards_index.json) e notifica su Telegram le occasioni.
 Pensato per essere lanciato da GitHub Actions ogni 15-20 minuti.
 
-PREZZO DI RIFERIMENTO: prezzo minimo ("From") della carta su Cardmarket,
-scaricato una volta al giorno da update_cardmarket_prices.py
-(cardmarket_prices.json); per le reverse holo il minimo delle reverse.
-Le carte senza prezzo Cardmarket vengono saltate.
+PREZZO DI RIVENDITA: prezzo minimo ("From") della carta su Cardmarket
+(deal_criteria.sell_price = "low", oppure "trend"), scaricato una volta al
+giorno da update_cardmarket_prices.py (cardmarket_prices.json); per le
+reverse holo il prezzo delle reverse. Le carte senza prezzo Cardmarket
+vengono saltate.
 
-OCCASIONE: inserzione Cardtrader (di un venditore CT Zero se ct_zero_only) che
-costa almeno discount_below_average_pct% meno del minimo Cardmarket e almeno
-min_saving_eur in meno. Carte con minimo Cardmarket sotto min_reference_eur
-(2 €) ignorate. Se anche la mediana delle inserzioni Cardtrader sta sotto la
-soglia, il prezzo Cardmarket è probabilmente di un'altra versione: niente avviso.
-Un'inserzione già notificata torna solo se scende ancora di
+OCCASIONE: inserzione Cardtrader (di un venditore CT Zero se ct_zero_only) che,
+rivenduta su Cardmarket, lascia un guadagno netto di almeno min_profit_eur €
+e almeno min_profit_pct % del prezzo d'acquisto:
+    guadagno = rivendita × (1 − cardmarket_fee_pct) − extra_cost_per_card_eur − prezzo
+Carte con prezzo Cardmarket sotto min_reference_eur ignorate. Se anche la
+mediana delle inserzioni Cardtrader (stessa lingua) sta sotto il prezzo
+massimo d'acquisto, il prezzo Cardmarket è probabilmente di un'altra versione:
+niente avviso. Un'inserzione già notificata torna solo se scende ancora di
 notifications.renotify_if_cheaper_pct%.
 
 Lo storico (price_history.json) tiene il trend Cardmarket di ogni giorno,
@@ -33,7 +36,7 @@ from urllib.parse import quote_plus
 from cardtrader_api import CardTraderClient
 from state import (CONFIG_FILE, HISTORY_FILE, SENT_ALERTS_FILE, BOT_STATE_FILE,
                    now, today, load_json, save_json, load_bot_state, load_sent_alerts,
-                   prune_sent_alerts, effective_discount, effective_min_reference)
+                   prune_sent_alerts, effective_profit, effective_min_reference)
 from telegram_bot import Telegram
 
 INDEX_FILE = "cards_index.json"
@@ -47,6 +50,7 @@ CONDITION_SHORT = {"Mint": "M", "Near Mint": "NM", "Slightly Played": "SP",
 LANG_LABEL = {"en": "🇬🇧 Inglese", "jp": "🇯🇵 Giapponese"}
 LANG_ALIASES = {"ja": "jp", "jap": "jp", "japanese": "jp", "english": "en"}
 MAX_LISTINGS_PER_MESSAGE = 5
+SELL_LABEL = ["low"]  # impostato da main() per i messaggi
 SUSPICIOUS_DISCOUNT = 80  # oltre questo sconto il riferimento è probabilmente falsato
 
 
@@ -126,14 +130,29 @@ def is_reverse(product):
     return is_true(find_prop(product, "reverse"))
 
 
+def resale(cm, reverse, settings):
+    """Prezzo di rivendita su Cardmarket e incasso netto (commissione e costi tolti)."""
+    if settings["sell_price"] == "trend":
+        sell = cm.get("trend_rev") if reverse else cm.get("trend")
+    else:
+        sell = cm.get("low_rev") if reverse else cm.get("low")
+    if not sell:
+        return None, None
+    net = sell * (1 - settings["fee_pct"] / 100) - settings["extra_cost"]
+    return sell, net
+
+
 def deals_for_group(bp_id, bp, exp, reverse, eligible, settings, sent_alerts, cm, stats):
-    """Occasioni tra le inserzioni di UNA carta (normale o reverse holo),
-    confrontate con il prezzo minimo ("From") di Cardmarket."""
+    """Occasioni tra le inserzioni di UNA carta (normale o reverse holo): carte
+    che, rivendute su Cardmarket, lasciano un guadagno netto sufficiente."""
     found = []
-    ref = cm.get("low_rev") if reverse else cm.get("low")
+    ref, net = resale(cm, reverse, settings)
     if not ref or ref < settings["min_reference"]:
         return found
-    max_price = ref * (1 - settings["discount"] / 100)
+    # prezzo massimo d'acquisto per guadagnare almeno min_profit € e min_pct %
+    max_price = min(net - settings["min_profit"], net / (1 + settings["min_pct"] / 100))
+    if max_price <= 0:
+        return found
     if len(eligible) >= 3:
         median_ct = statistics.median_low([x for x, _, _ in eligible])
         if median_ct <= max_price:
@@ -148,7 +167,7 @@ def deals_for_group(bp_id, bp, exp, reverse, eligible, settings, sent_alerts, cm
         country = (p.get("user") or {}).get("country_code")
         if settings["deal_countries"] and country not in settings["deal_countries"]:
             continue
-        if price > max_price or ref - price < settings["min_saving"]:
+        if price > max_price:
             continue
         alert_key = f"{bp_id}:{p.get('id')}"
         previous = sent_alerts.get(alert_key)
@@ -164,6 +183,8 @@ def deals_for_group(bp_id, bp, exp, reverse, eligible, settings, sent_alerts, cm
             "ref": round(ref, 2),
             "trend": cm.get("trend_rev" if reverse else "trend"),
             "discount": round((1 - price / ref) * 100),
+            "profit": round(net - price, 2),
+            "margin": round((net - price) / price * 100),
             "n_listings": len(eligible),
             "expansion": exp["name"],
             "number": bp.get("number"),
@@ -248,15 +269,17 @@ def details_line(d):
 
 
 def format_message(card_name, deals):
-    deals = sorted(deals, key=lambda d: (d["discount"] >= SUSPICIOUS_DISCOUNT, -d["discount"]))
+    deals = sorted(deals, key=lambda d: (d["discount"] >= SUSPICIOUS_DISCOUNT, -d["profit"]))
     n = len(deals)
     best = deals[0]
     lines = [f"⚡ <b>{html.escape(card_name)}</b>",
-             f"{n} occasion{'e' if n == 1 else 'i'} · la migliore a <b>{eur(best['price'])}</b> (−{best['discount']}%)"]
+             f"{n} occasion{'e' if n == 1 else 'i'} · la migliore: <b>+{eur(best['profit'])}</b> netti"
+             f" (+{best['margin']}%) comprando a {eur(best['price'])}"]
     for d in deals[:MAX_LISTINGS_PER_MESSAGE]:
         edition = " · ".join(html.escape(str(x)) for x in (d["expansion"], d["number"], d["rarity"]) if x)
-        lines += ["", f"💰 <b>{eur(d['price'])}</b> invece di {eur(d['ref'])} (−{d['discount']}%)"
-                      " · prezzo minimo Cardmarket"]
+        lines += ["", f"💰 Compri a <b>{eur(d['price'])}</b> · rivendi a {eur(d['ref'])}"
+                      f" ({'trend' if SELL_LABEL[0] == 'trend' else 'minimo'} Cardmarket)",
+                  f"💵 Guadagno netto: <b>+{eur(d['profit'])}</b> (+{d['margin']}%), già tolti commissione e costi"]
         if d.get("trend"):
             lines.append(f"📈 Trend Cardmarket: {eur(d['trend'])}")
         if d["discount"] >= SUSPICIOUS_DISCOUNT:
@@ -355,8 +378,11 @@ def main():
     crit = config["deal_criteria"]
 
     settings = {
-        "discount": effective_discount(config, bot_state),
-        "min_saving": crit.get("min_saving_eur", 0),
+        "sell_price": crit.get("sell_price", "low"),
+        "fee_pct": crit.get("cardmarket_fee_pct", 5),
+        "extra_cost": crit.get("extra_cost_per_card_eur", 0.5),
+        "min_profit": effective_profit(config, bot_state)[0],
+        "min_pct": effective_profit(config, bot_state)[1],
         "min_reference": effective_min_reference(config, bot_state),
         "ct_zero_only": config.get("ct_zero_only", True),
         "languages": {LANG_ALIASES.get(l.lower(), l.lower()) for l in config.get("languages", ["en", "jp"])},
@@ -367,12 +393,14 @@ def main():
         "renotify_pct": notif.get("renotify_if_cheaper_pct", 10),
     }
 
+    SELL_LABEL[0] = settings["sell_price"]
     client = CardTraderClient(ct_token)
     expansions = index["expansions"]
     n_bp = sum(len(e["blueprints"]) for e in expansions.values())
     start = time.time()
     print(f"[{now().strftime('%Y-%m-%d %H:%M:%S')}] Scansione di {n_bp} carte in {len(expansions)} espansioni"
-          f" · sconto minimo {settings['discount']}% · min {settings['min_reference']} €"
+          f" · guadagno minimo {settings['min_profit']} € e {settings['min_pct']}%"
+          f" · rivendita al {settings['sell_price']} Cardmarket · min {settings['min_reference']} €"
           f" · solo CT Zero: {settings['ct_zero_only']}{' · IN PAUSA' if bot_state['paused'] else ''}")
 
     if age_h is not None and age_h > PRICES_MAX_AGE_HOURS:
@@ -416,23 +444,22 @@ def main():
         print("Bot in pausa: nessuna notifica inviata.")
     else:
         def priority(kv):
-            # prima gli sconti credibili più alti (a pari sconto il risparmio più grande)
+            # prima i guadagni netti credibili più alti
             ok = [x for x in kv[1] if x["discount"] < SUSPICIOUS_DISCOUNT]
             if not ok:
-                return (1, 0, 0)
-            best = max(ok, key=lambda x: (x["discount"], x["ref"] - x["price"]))
-            return (0, -best["discount"], -(best["ref"] - best["price"]))
+                return (1, 0)
+            return (0, -max(x["profit"] for x in ok))
         for card, deals in sorted(deals_by_card.items(), key=priority):
             if sent_msgs >= max_msgs:
                 print(f"  Limite di {max_msgs} messaggi raggiunto: il resto al prossimo giro.")
                 break
-            best = sorted(deals, key=lambda x: (x["discount"] >= SUSPICIOUS_DISCOUNT, -x["discount"]))[0]
+            best = sorted(deals, key=lambda x: (x["discount"] >= SUSPICIOUS_DISCOUNT, -x["profit"]))[0]
             if not tg.send(format_message(card, deals), image_url=best.get("image")):
                 print("  Telegram ha rifiutato l'invio: il resto verrà ritentato al prossimo giro.")
                 break
             for x in deals:
                 sent_alerts[x["alert_key"]] = {"p": int(round(x["price"] * 100)), "d": today(),
-                                               "n": card, "s": x["discount"]}
+                                               "n": card, "s": x["margin"], "g": x["profit"]}
             sent_msgs += 1
             total += len(deals)
             print(f"  -> Notificata: {card} ({len(deals)})")

@@ -24,7 +24,7 @@ MARKET = {
           2: [prod(20, 2, 1.5), prod(21, 2, 1.6), prod(22, 2, 1.4), prod(23, 2, 1.5), prod(24, 2, 0.4)],
           # Pikachu ex giapponese: mediana 10 €, 6 € = occasione (risparmio 4 €)
           3: [prod(30, 3, 10, lang="jp"), prod(31, 3, 11, lang="jp"), prod(32, 3, 9.5, lang="jp"),
-              prod(33, 3, 10.5, lang="jp"), prod(34, 3, 6, lang="jp", country="JP")],
+              prod(33, 3, 10.5, lang="jp"), prod(34, 3, 5, lang="jp", country="JP")],
           # graded: ignorata
           9: [prod(90, 9, 1, graded=True)]},
 }
@@ -93,7 +93,7 @@ TCGDEX = {
     # Charizard: minimo 90 €; Tyranitar 1,50 €; Pikachu 10 €; Mew: ID Cardmarket sbagliato
     ("en", "/cards/sv03-223"): {"pricing": {"cardmarket": {"idProduct": 555, "low": 90, "trend": 100, "avg30": 98}}},
     ("en", "/cards/sv03-2"): {"pricing": {"cardmarket": {"low": 1.5, "trend": 2}}},
-    ("en", "/cards/sv03-3"): {"pricing": {"cardmarket": {"low": 10, "trend": 12}}},
+    ("en", "/cards/sv03-3"): {"pricing": {"cardmarket": {"low": 12, "trend": 14}}},
     ("en", "/cards/sv03-9"): {"pricing": {"cardmarket": {"idProduct": 1, "low": 50}}},
 }
 ucp.get = lambda path, lang: TCGDEX.get((lang, path))
@@ -105,22 +105,25 @@ assert ucp.norm_number("223/197") == "223" and ucp.norm_number("TG01") == "tg1"
 assert ucp.norm_name("Pokémon GO") == "go" and ucp.norm_name("Sword & Shield") == "swordandshield"
 
 # --- 1° giro -----------------------------------------------------------------
-# Charizard: minimo Cardmarket 90 € -> soglia 72 € (−20%): 55 € sì, 50 € non CT Zero no
-# Pikachu: minimo 10 € -> soglia 8 €: 6 € sì (risparmio 4 €)
+# Guadagno = rivendita × 0,95 − 0,50 € − prezzo; servono almeno 5 € e 10%.
+# Charizard: rivendita 90 € -> incasso 85 € -> compro fino a 77,27 €: 55 € sì (+30 €), 50 € non CT Zero no
+# Pikachu: rivendita 12 € -> incasso 10,90 € -> compro fino a 5,90 €: 5 € sì (+5,90 €)
 # Tyranitar: minimo 1,50 € sotto i 2 € -> ignorata
 sys.argv = ["monitor.py"]
 monitor.main()
 sent = json.load(open("sent_alerts.json"))
 assert set(sent) == {"1:5", "3:34"}, sent
 msgs = [m for m in FakeTG.sent if m.startswith("⚡")]
-assert len(msgs) == 2 and "Pikachu ex" in msgs[0], msgs       # prima lo sconto più alto (−40% su −39%)
-assert "Giapponese" in msgs[0] and "🇯🇵 JP" in msgs[0], msgs[0]
-assert "invece di 90,00 €" in msgs[1] and "prezzo minimo Cardmarket" in msgs[1] and "Cerca su Cardmarket" in msgs[1]
+assert len(msgs) == 2 and "Charizard ex" in msgs[0], msgs     # prima il guadagno più alto
+assert "rivendi a 90,00 €" in msgs[0] and "+30,00 €" in msgs[0] and "minimo Cardmarket" in msgs[0], msgs[0]
+assert "Cerca su Cardmarket" in msgs[0]
+assert "Pikachu ex" in msgs[1] and "Giapponese" in msgs[1] and "🇯🇵 JP" in msgs[1] and "+5,90 €" in msgs[1], msgs[1]
+assert sent["1:5"]["g"] == 30.0 and sent["3:34"]["g"] == 5.9, sent
 assert any(m.startswith("📊") for m in FakeTG.sent), "manca il riepilogo"
-assert FakeTG.images[1] == "https://www.cardtrader.com/uploads/1/show_c.jpg", FakeTG.images
+assert FakeTG.images[0] == "https://www.cardtrader.com/uploads/1/show_c.jpg", FakeTG.images
 hist = json.load(open("price_history.json"))
 assert hist["1"][state.today()] == 10000, hist            # trend Cardmarket
-print(msgs[1], "\n")
+print(msgs[0], "\n")
 
 # --- 2° giro: niente doppioni; ribasso di un'inserzione già notificata ------
 FakeTG.sent = []
@@ -136,13 +139,16 @@ c = json.load(open("config.json"))
 sa = state.load_sent_alerts()
 telegram_bot.handle_command("/minimo 1", c, bs, sa)
 assert bs["overrides"]["min_reference_eur"] == 1.0
+telegram_bot.handle_command("/guadagno 0,3", c, bs, sa)
+telegram_bot.handle_command("/margine 0", c, bs, sa)
+assert bs["overrides"]["min_profit_eur"] == 0.3 and bs["overrides"]["min_profit_pct"] == 0
 telegram_bot.handle_command("/escludi pikachu ex", c, bs, sa)
 state.save_json("bot_state.json", bs); state.save_json("config.json", c)
 FakeTG.sent = []
-MARKET[100][3][4] = prod(35, 3, 5, lang="jp")
+MARKET[100][3][4] = prod(35, 3, 4, lang="jp")
 monitor.main()
 msgs = [m for m in FakeTG.sent if m.startswith("⚡")]
-assert len(msgs) == 1 and "Tyranitar ex" in msgs[0], msgs     # ora sopra il minimo; Pikachu escluso
+assert len(msgs) == 1 and "Tyranitar ex" in msgs[0], msgs     # 0,40 € -> +0,53 €; Pikachu escluso
 
 # --- prezzo Cardmarket incoerente: tutte le inserzioni sotto la soglia -> niente
 cmf = json.load(open("cardmarket_prices.json")); cmf["cards"]["1"]["low"] = 500
@@ -153,12 +159,15 @@ monitor.main()
 assert not [m for m in FakeTG.sent if m.startswith("⚡")], FakeTG.sent
 
 # --- altri comandi Telegram ---------------------------------------------------
-r, ch = telegram_bot.handle_command("/sconto 40", c, bs, sa); assert bs["overrides"]["discount_below_average_pct"] == 40
+r, ch = telegram_bot.handle_command("/guadagno 8", c, bs, sa); assert bs["overrides"]["min_profit_eur"] == 8
+r, ch = telegram_bot.handle_command("/margine 15%", c, bs, sa); assert bs["overrides"]["min_profit_pct"] == 15
+r, ch = telegram_bot.handle_command("/sconto 40", c, bs, sa); assert "/guadagno" in r
 r, ch = telegram_bot.handle_command("/minimo 2,5", c, bs, sa); assert bs["overrides"]["min_reference_eur"] == 2.5
 r, ch = telegram_bot.handle_command("/pausa", c, bs, sa); assert bs["paused"]
 r, ch = telegram_bot.handle_command("/includi PIKACHU EX", c, bs, sa); assert ch and c["excluded_cards"] == []
-r, ch = telegram_bot.handle_command("/oggi", c, bs, sa); assert "Charizard ex" in r, r
-r, ch = telegram_bot.handle_command("/stato", c, bs, sa); assert "in pausa" in r and "40%" in r and "2,50 €" in r, r
+r, ch = telegram_bot.handle_command("/oggi", c, bs, sa); assert "Charizard ex" in r and "guadagno +" in r, r
+r, ch = telegram_bot.handle_command("/stato", c, bs, sa); assert "in pausa" in r and "8,00 €" in r and "15%" in r and "2,50 €" in r, r
+r, ch = telegram_bot.handle_command("/guadagno", c, bs, sa); assert "min_profit_eur" not in bs["overrides"]
 r, ch = telegram_bot.handle_command("/minimo", c, bs, sa); assert "min_reference_eur" not in bs["overrides"]
 tg = FakeTG("t", "42")
 tg.updates = [{"update_id": 5, "message": {"chat": {"id": 999}, "text": "/pausa"}},     # altra chat: ignorato

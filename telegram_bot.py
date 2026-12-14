@@ -9,7 +9,8 @@ TELEGRAM_CHAT_ID.
 Comandi:
   /stato               impostazioni attuali e ultime occasioni
   /pausa  /riprendi    ferma o riavvia le notifiche
-  /sconto 35           sconto minimo in % (vuoto = torna al valore di config)
+  /guadagno 8          guadagno netto minimo in € (vuoto = valore di config)
+  /margine 15          guadagno minimo in % del prezzo d'acquisto (vuoto = config)
   /minimo 5            ignora le carte che valgono meno di 5 € (vuoto = config)
   /escludi Nome carta  non segnalare più una carta (es. /escludi Pikachu ex)
   /includi Nome carta  toglie una carta dagli esclusi
@@ -25,7 +26,7 @@ import sys
 import requests
 
 from state import (CONFIG_FILE, BOT_STATE_FILE, load_json, save_json, load_bot_state,
-                   load_sent_alerts, effective_discount, effective_min_reference, today)
+                   load_sent_alerts, effective_profit, effective_min_reference, today)
 
 API = "https://api.telegram.org/bot{token}/{method}"
 
@@ -34,7 +35,8 @@ HELP = (
     "/stato — impostazioni e situazione\n"
     "/pausa — ferma le notifiche\n"
     "/riprendi — riattiva le notifiche\n"
-    "/sconto 35 — sconto minimo in % (/sconto da solo = valore predefinito)\n"
+    "/guadagno 8 — guadagno netto minimo in € (/guadagno da solo = predefinito)\n"
+    "/margine 15 — guadagno minimo in % del prezzo d'acquisto (/margine da solo = predefinito)\n"
     "/minimo 5 — ignora le carte che valgono meno di 5 € (/minimo da solo = predefinito)\n"
     "/escludi Nome carta — non segnalare più quella carta\n"
     "/includi Nome carta — toglila dagli esclusi\n"
@@ -110,17 +112,33 @@ def handle_command(text, config, bot_state, sent_alerts):
         bot_state["paused"] = False
         return "▶️ Notifiche riattivate.", False
 
-    if cmd == "/sconto":
+    if cmd == "/guadagno":
         if not arg:
-            bot_state["overrides"].pop("discount_below_average_pct", None)
-            return f"Sconto minimo tornato al valore predefinito: {effective_discount(config, bot_state)}%.", False
+            bot_state["overrides"].pop("min_profit_eur", None)
+            return f"Guadagno minimo tornato al predefinito: {_eur(effective_profit(config, bot_state)[0])}.", False
+        try:
+            value = float(arg.replace("€", "").replace(",", ".").strip())
+            assert 0 <= value <= 500
+        except (ValueError, AssertionError):
+            return "Scrivi un importo in euro, es. /guadagno 8", False
+        bot_state["overrides"]["min_profit_eur"] = value
+        return f"✅ Segnalo solo occasioni con almeno {_eur(value)} di guadagno netto.", False
+
+    if cmd == "/margine":
+        if not arg:
+            bot_state["overrides"].pop("min_profit_pct", None)
+            return f"Margine minimo tornato al predefinito: {effective_profit(config, bot_state)[1]}%.", False
         try:
             value = int(arg.rstrip("%"))
-            assert 5 <= value <= 90
+            assert 0 <= value <= 300
         except (ValueError, AssertionError):
-            return "Scrivi un numero tra 5 e 90, es. /sconto 35", False
-        bot_state["overrides"]["discount_below_average_pct"] = value
-        return f"✅ Sconto minimo impostato al {value}%.", False
+            return "Scrivi una percentuale, es. /margine 15", False
+        bot_state["overrides"]["min_profit_pct"] = value
+        return f"✅ Segnalo solo occasioni con almeno il {value}% di guadagno.", False
+
+    if cmd == "/sconto":
+        return ("Ora il bot segnala in base al guadagno se rivendi su Cardmarket: "
+                "usa /guadagno (in €) e /margine (in %)."), False
 
     if cmd == "/minimo":
         if not arg:
@@ -158,8 +176,10 @@ def handle_command(text, config, bot_state, sent_alerts):
         langs = ", ".join(l.upper() for l in config.get("languages", []))
         return (f"<b>Stato bot Pokémon</b>\n"
                 f"Notifiche: {state}\n"
-                f"Riferimento: prezzo minimo Cardmarket\n"
-                f"Sconto minimo: {effective_discount(config, bot_state)}%\n"
+                f"Rivendita: {'trend' if config['deal_criteria'].get('sell_price') == 'trend' else 'prezzo minimo'} Cardmarket,"
+                f" commissione {config['deal_criteria'].get('cardmarket_fee_pct', 5)}%\n"
+                f"Guadagno netto minimo: {_eur(effective_profit(config, bot_state)[0])}"
+                f" e {effective_profit(config, bot_state)[1]}%\n"
                 f"Valore minimo carta: {_eur(effective_min_reference(config, bot_state))}\n"
                 f"Lingue: {langs}\n"
                 f"Solo CT Zero: {'sì' if config.get('ct_zero_only', True) else 'no'}\n"
@@ -171,11 +191,14 @@ def handle_command(text, config, bot_state, sent_alerts):
         rows = [v for v in sent_alerts.values() if v.get("d") == d and v.get("n")]
         if not rows:
             return "Oggi nessuna occasione notificata, per ora.", False
-        rows.sort(key=lambda v: -(v.get("s") or 0))
+        rows.sort(key=lambda v: (-(v.get("g") or 0), -(v.get("s") or 0)))
         lines = [f"<b>Migliori occasioni di oggi</b> ({len(rows)} in totale)"]
         for v in rows[:10]:
             price = _eur(v["p"] / 100) if v.get("p") else "?"
-            lines.append(f"• {html.escape(v['n'])} — {price} (−{v.get('s', '?')}%)")
+            if v.get("g") is not None:
+                lines.append(f"• {html.escape(v['n'])} — {price}, guadagno +{_eur(v['g'])} (+{v.get('s', '?')}%)")
+            else:
+                lines.append(f"• {html.escape(v['n'])} — {price} (−{v.get('s', '?')}%)")
         return "\n".join(lines), False
 
     return "Comando non riconosciuto. Scrivi /aiuto per l'elenco.", False

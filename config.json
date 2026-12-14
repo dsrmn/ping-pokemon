@@ -1,7 +1,10 @@
 {
   "deal_criteria": {
-    "discount_below_average_pct": 20,
-    "min_saving_eur": 1.0,
+    "sell_price": "low",
+    "cardmarket_fee_pct": 5,
+    "extra_cost_per_card_eur": 0.5,
+    "min_profit_eur": 5,
+    "min_profit_pct": 10,
     "min_reference_eur": 2.0
   },
   "ct_zero_only": true,
