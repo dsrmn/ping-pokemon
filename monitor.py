@@ -151,6 +151,12 @@ def deals_for_group(bp_id, bp, exp, reverse, eligible, settings, sent_alerts, cm
         return found
     # prezzo massimo d'acquisto per guadagnare almeno min_profit € e min_pct %
     max_price = min(net - settings["min_profit"], net / (1 + settings["min_pct"] / 100))
+    # per il log: la migliore inserzione CT Zero della carta, anche sotto soglia
+    cands = [(x, p) for x, p, hub in eligible if hub or not settings["ct_zero_only"]]
+    if cands:
+        x, p = min(cands, key=lambda c: c[0])
+        stats["closest"].append((round(net - x, 2), round((net - x) / x * 100), bp.get("name"),
+                                 exp["name"], x, ref, get_language(p) or "?"))
     if max_price <= 0:
         return found
     if len(eligible) >= 3:
@@ -405,7 +411,7 @@ def main():
 
     if age_h is not None and age_h > PRICES_MAX_AGE_HOURS:
         print(f"ATTENZIONE: prezzi Cardmarket vecchi di {round(age_h)} ore (workflow 'Update Cardmarket prices').")
-    stats = {"listings": 0, "ct_zero": 0, "no_cm": 0, "suspect_ref": 0}
+    stats = {"listings": 0, "ct_zero": 0, "no_cm": 0, "suspect_ref": 0, "closest": []}
     langs_seen = {}
     sample_printed = False
     deals_by_card = {}
@@ -435,6 +441,14 @@ def main():
           f"prezzo Cardmarket incoerente con Cardtrader (saltate): {stats['suspect_ref']}")
     if settings["ct_zero_only"] and stats["listings"] and not stats["ct_zero"]:
         print("ATTENZIONE: nessuna inserzione riconosciuta come CT Zero: controlla is_ct_zero().")
+
+    closest = sorted(stats["closest"], key=lambda c: -c[0])[:15]
+    print("Le 15 carte più vicine a un'occasione (guadagno netto comprando la copia CT Zero più economica):")
+    for g, m, name, exp_name, price, ref, lang in closest:
+        print(f"  {g:+.2f} € ({m:+d}%)  {name} · {exp_name} · {lang} · compri a {price:.2f} €, rivendi a {ref:.2f} €")
+    for soglia in (0, 1, 2, 3, 5):
+        n = sum(1 for c in stats["closest"] if c[0] >= soglia and c[1] >= 0)
+        print(f"  carte con guadagno >= {soglia} €: {n}")
 
     pending = sum(len(v) for v in deals_by_card.values())
     print(f"Occasioni da notificare: {pending} su {len(deals_by_card)} carte")
