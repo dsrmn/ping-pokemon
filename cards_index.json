@@ -1,7 +1,7 @@
 {
  "version": 2,
  "fingerprint": "ab945f73a19d",
- "built_at": "2026-12-14T19:38:20+00:00",
+ "built_at": "2026-12-21T10:53:42+00:00",
  "expansions": {
   "1471": {
    "name": "League Promos",
@@ -84560,7 +84560,7 @@
     },
     "370893": {
      "name": "Boss's Orders - Corbeau",
-     "number": "255",
+     "number": "256",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/370893/show_boss-s-orders-corbeau-ultra-rare-255-217-ascended-heroes.jpg",
      "cm_ids": [
@@ -84569,7 +84569,7 @@
     },
     "370894": {
      "name": "Black Belt's Training",
-     "number": "256",
+     "number": "255",
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/370894/show_black-belt-s-training-ultra-rare-256-217-ascended-heroes.jpg",
      "cm_ids": [
