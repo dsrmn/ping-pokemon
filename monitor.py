@@ -19,6 +19,10 @@ massimo d'acquisto, il prezzo Cardmarket è probabilmente di un'altra versione:
 niente avviso. Un'inserzione già notificata torna solo se scende ancora di
 notifications.renotify_if_cheaper_pct%.
 
+QUASI OCCASIONE: guadagno netto di almeno daily_summary.near_deal_min_profit_eur €
+ma sotto una delle due soglie. Niente messaggio singolo: finisce solo nel
+riepilogo serale.
+
 Lo storico (price_history.json) tiene il trend Cardmarket di ogni giorno,
 per il riepilogo serale delle carte salite/scese.
 
@@ -148,7 +152,8 @@ def resale(cm, reverse, settings):
 
 def deals_for_group(bp_id, bp, exp, reverse, eligible, settings, sent_alerts, cm, stats):
     """Occasioni tra le inserzioni di UNA carta (normale o reverse holo): carte
-    che, rivendute su Cardmarket, lasciano un guadagno netto sufficiente."""
+    che, rivendute su Cardmarket, lasciano un guadagno netto sufficiente.
+    Le quasi occasioni finiscono in stats["near"]."""
     found = []
     ref, net = resale(cm, reverse, settings)
     if not ref or ref < settings["min_reference"]:
@@ -163,7 +168,9 @@ def deals_for_group(bp_id, bp, exp, reverse, eligible, settings, sent_alerts, cm
         stats["closest"].append((round(net - x, 2), round((net - x) / x * 100), bp.get("name"),
                                  exp["name"], x, ref, get_language(p) or "?",
                                  (already or {}).get("d") or ("?" if already else None)))
-    if max_price <= 0:
+    # sotto questo prezzo (ma sopra max_price) è una quasi occasione
+    near_price = net - settings["near_min_profit"]
+    if max(max_price, near_price) <= 0:
         return found
     if len(eligible) >= 3:
         median_ct = statistics.median_low([x for x, _, _ in eligible])
@@ -172,6 +179,10 @@ def deals_for_group(bp_id, bp, exp, reverse, eligible, settings, sent_alerts, cm
             # Cardmarket è di un'altra carta o è sballato -> nessun avviso
             stats["suspect_ref"] += 1
             return found
+        if median_ct <= near_price:
+            # stesso controllo per le quasi occasioni
+            stats["near_suspect"] += 1
+            near_price = 0
 
     for price, p, hub in eligible:
         if settings["ct_zero_only"] and not hub:
@@ -180,6 +191,14 @@ def deals_for_group(bp_id, bp, exp, reverse, eligible, settings, sent_alerts, cm
         if settings["deal_countries"] and country not in settings["deal_countries"]:
             continue
         if price > max_price:
+            if price <= near_price:
+                stats["near"].append({
+                    "name": bp.get("name") or "?", "expansion": exp["name"], "rarity": bp.get("rarity"),
+                    "language": get_language(p) or "?", "reverse": reverse,
+                    "condition": CONDITION_SHORT.get((p.get("properties_hash") or {}).get("condition"), "?"),
+                    "price": price, "ref": round(ref, 2), "profit": round(net - price, 2),
+                    "margin": round((net - price) / price * 100),
+                    "url": f"https://www.cardtrader.com/en/cards/{bp_id}"})
             continue
         alert_key = f"{bp_id}:{p.get('id')}"
         previous = sent_alerts.get(alert_key)
@@ -309,8 +328,35 @@ def format_message(card_name, deals):
     return "\n".join(lines)
 
 
-def build_daily_summary(index, history, sent_alerts, cfg):
-    """Carte salite/scese di più rispetto a 7 giorni fa + occasioni del giorno."""
+def best_near_deals(near):
+    """Una riga per versione di carta (la copia più conveniente), prima il
+    guadagno più alto."""
+    best = {}
+    for n in near:
+        k = (n["url"], n["language"], n["reverse"])
+        if k not in best or n["profit"] > best[k]["profit"]:
+            best[k] = n
+    return sorted(best.values(), key=lambda n: -n["profit"])
+
+
+def near_deals_section(near, cfg, settings):
+    rows = best_near_deals(near)[:cfg.get("max_lines", 10)]
+    if not rows:
+        return []
+    lines = ["", f"👀 <b>Quasi occasioni</b> (guadagno di almeno {eur(settings['near_min_profit'])} ma sotto"
+                 f" {eur(settings['min_profit'])} o sotto il {settings['min_pct']}%, ancora in vendita)"]
+    for n in rows:
+        lang = LANG_LABEL.get(n["language"], "").split(" ")[0]
+        label = " · ".join(html.escape(str(x)) for x in (
+            n["name"], n["expansion"], n["rarity"], "Reverse holo" if n["reverse"] else "", n["condition"], lang) if x)
+        lines.append(f"• <a href=\"{html.escape(n['url'], quote=True)}\">{label}</a>: compri a {eur(n['price'])},"
+                     f" rivendi a {eur(n['ref'])} → <b>+{eur(n['profit'])}</b> (+{n['margin']}%)")
+    return lines
+
+
+def build_daily_summary(index, history, sent_alerts, cfg, near=None, settings=None):
+    """Carte salite/scese di più rispetto a 7 giorni fa + occasioni del giorno
+    + quasi occasioni ancora in vendita."""
     d = today()
     labels = {}
     for exp in index["expansions"].values():
@@ -332,12 +378,13 @@ def build_daily_summary(index, history, sent_alerts, cfg):
     n_today = sum(1 for v in sent_alerts.values() if v.get("d") == d and v.get("n"))
     lines = [f"📊 <b>Riepilogo Pokémon del {now().strftime('%d/%m')}</b>",
              f"Occasioni notificate oggi: {n_today} (dettagli con /oggi)"]
+    near_lines = near_deals_section(near, cfg, settings) if near and settings else []
     if not moves:
         if any(value_days_ago(s, 7) is not None for s in history.values()):
             lines.append(f"Nessuna carta salita o scesa di più del {cfg['move_pct']}% in una settimana.")
         else:
             lines.append("Il confronto con la settimana scorsa partirà quando avrò 7 giorni di prezzi Cardmarket.")
-        return "\n".join(lines)
+        return "\n".join(lines + near_lines)
     ups = sorted([m for m in moves if m[0] > 0], key=lambda m: -m[0])[:cfg["max_lines"]]
     downs = sorted([m for m in moves if m[0] < 0], key=lambda m: m[0])[:cfg["max_lines"]]
     if ups:
@@ -346,7 +393,7 @@ def build_daily_summary(index, history, sent_alerts, cfg):
     if downs:
         lines += ["", "📉 <b>In discesa</b>"]
         lines += [f"• {html.escape(l)}: {eur(o)} → {eur(c)} ({ch}%)" for ch, l, o, c in downs]
-    return "\n".join(lines)
+    return "\n".join(lines + near_lines)
 
 
 # ---------------------------------------------------------------------------
@@ -395,6 +442,7 @@ def main():
         "extra_cost": crit.get("extra_cost_per_card_eur", 0.5),
         "min_profit": effective_profit(config, bot_state)[0],
         "min_pct": effective_profit(config, bot_state)[1],
+        "near_min_profit": config.get("daily_summary", {}).get("near_deal_min_profit_eur", 1),
         "min_reference": effective_min_reference(config, bot_state),
         "ct_zero_only": config.get("ct_zero_only", True),
         "languages": {LANG_ALIASES.get(l.lower(), l.lower()) for l in config.get("languages", ["en", "jp"])},
@@ -417,7 +465,8 @@ def main():
 
     if age_h is not None and age_h > PRICES_MAX_AGE_HOURS:
         print(f"ATTENZIONE: prezzi Cardmarket vecchi di {round(age_h)} ore (workflow 'Update Cardmarket prices').")
-    stats = {"listings": 0, "ct_zero": 0, "no_cm": 0, "suspect_ref": 0, "closest": []}
+    stats = {"listings": 0, "ct_zero": 0, "no_cm": 0, "suspect_ref": 0, "closest": [],
+             "near": [], "near_suspect": 0}
     langs_seen = {}
     sample_printed = False
     deals_by_card = {}
@@ -471,6 +520,13 @@ def main():
         n = sum(1 for c in stats["closest"] if c[0] >= soglia and c[1] >= 0)
         print(f"  carte con guadagno >= {soglia} €: {n}")
 
+    near = best_near_deals(stats["near"])
+    print(f"Quasi occasioni (guadagno >= {settings['near_min_profit']} € ma sotto soglia): {len(near)}; "
+          f"scartate per prezzo Cardmarket incoerente: {stats['near_suspect']}")
+    for n in near[:10]:
+        print(f"  {n['profit']:+.2f} € ({n['margin']:+d}%)  {n['name']} · {n['expansion']} · {n['language']}"
+              f" · compri a {n['price']:.2f} €, rivendi a {n['ref']:.2f} €")
+
     pending = sum(len(v) for v in deals_by_card.values())
     print(f"Occasioni da notificare: {pending} su {len(deals_by_card)} carte")
     sent_msgs = total = 0
@@ -504,7 +560,8 @@ def main():
         summary_cfg = config.get("daily_summary", {})
         if (summary_cfg and bot_state.get("last_summary_date") != today()
                 and now().hour >= summary_cfg.get("hour", 20)):
-            if tg.send(build_daily_summary(index, history, sent_alerts, summary_cfg)):
+            if tg.send(build_daily_summary(index, history, sent_alerts, summary_cfg,
+                                           stats["near"], settings)):
                 bot_state["last_summary_date"] = today()
                 print("  -> Inviato il riepilogo giornaliero")
 
