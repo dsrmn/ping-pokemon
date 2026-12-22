@@ -1,0 +1,41 @@
+name: Prova riepilogo Telegram
+on:
+  push:
+    branches: [prova-telegram]
+permissions:
+  contents: read
+concurrency:
+  group: monitor
+  cancel-in-progress: false
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Manda solo il riepilogo (nessuna occasione singola, nessuno stato salvato)
+        env:
+          CARDTRADER_TOKEN: ${{ secrets.CARDTRADER_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          cat > prova.py <<'PY'
+          import monitor
+          load_state, load = monitor.load_bot_state, monitor.load_json
+          def stato():
+              return {**load_state(), "last_summary_date": None, "paused": False}
+          def carica(path, default):
+              d = load(path, default)
+              if path == monitor.CONFIG_FILE:
+                  d["notifications"]["max_messages_per_run"] = 0
+                  d["daily_summary"]["hour"] = 0
+              return d
+          monitor.load_bot_state, monitor.load_json = stato, carica
+          monitor.save_json = lambda *a, **k: None
+          monitor.main()
+          PY
+          python prova.py
