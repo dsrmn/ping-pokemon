@@ -210,4 +210,24 @@ assert cardtrader_api.retry_after_seconds("Wed, 21 Oct 2026 07:28:00 GMT") == 10
 assert cardtrader_api.retry_after_seconds(None) == 10
 assert cardtrader_api.retry_after_seconds("3600") == 60
 print("RETRY-AFTER OK")
+# --- prezzi Cardmarket: una carta in errore non ferma l'aggiornamento ----------
+import requests  # noqa: E402
+import update_cardmarket_prices as ucp  # noqa: E402
+cwd = os.getcwd()
+os.chdir(tempfile.mkdtemp())
+json.dump({"expansions": {"1": {"name": "Set", "blueprints": {
+    "10": {"name": "A", "number": "1"}, "11": {"name": "B", "number": "2"}}}}}, open("cards_index.json", "w"))
+def finto_get(path, lang):
+    if path == "/sets":
+        return [{"id": "s1", "name": "Set"}]
+    if path == "/sets/s1":
+        return {"cards": [{"id": "s1-1", "localId": "1"}, {"id": "s1-2", "localId": "2"}]}
+    if path == "/cards/s1-1":
+        raise requests.ConnectionError("giù")
+    return {"pricing": {"cardmarket": {"low": 3.0, "trend": 4.0}}}
+ucp.get = finto_get
+ucp.main()
+assert list(json.load(open("cardmarket_prices.json"))["cards"]) == ["11"]
+os.chdir(cwd)
+print("PREZZI CARDMARKET CON UN ERRORE OK")
 print("TUTTI I TEST OK")

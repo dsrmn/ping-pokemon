@@ -27,6 +27,8 @@ from datetime import datetime, timezone
 
 import requests
 
+from cardtrader_api import retry_after_seconds
+
 API = "https://api.tcgdex.net/v2/{lang}"
 INDEX_FILE = "cards_index.json"
 PRICES_FILE = "cardmarket_prices.json"
@@ -52,7 +54,7 @@ def get(path, lang):
         if resp.status_code == 404:
             return None
         if resp.status_code in (429, 500, 502, 503, 504):
-            time.sleep(int(resp.headers.get("Retry-After", 5 * (attempt + 1))))
+            time.sleep(retry_after_seconds(resp.headers.get("Retry-After"), default=5 * (attempt + 1)))
             continue
         resp.raise_for_status()
         return resp.json()
@@ -178,12 +180,18 @@ def main():
 
     # 2) prezzi carta per carta (in parallelo)
     out = {}
-    stats = {"no_price": 0, "id_mismatch": 0}
+    stats = {"no_price": 0, "id_mismatch": 0, "errors": 0}
     start = time.time()
 
     def work(job):
         bp_id, lang, cid, cm_ids = job
-        return bp_id, cm_ids, card_pricing(lang, cid)
+        try:
+            return bp_id, cm_ids, card_pricing(lang, cid)
+        except requests.RequestException as e:
+            # una carta che non risponde non deve far perdere i prezzi di tutte le altre
+            print(f"  ! {cid}: {e}")
+            stats["errors"] += 1
+            return bp_id, cm_ids, None
 
     with ThreadPoolExecutor(WORKERS) as pool:
         for i, (bp_id, cm_ids, pr) in enumerate(pool.map(work, jobs), 1):
@@ -201,6 +209,7 @@ def main():
     print("\n=== RISULTATO ===")
     print(f"Carte con prezzo Cardmarket: {len(out)}/{total}")
     print(f"  senza prezzo su Cardmarket: {stats['no_price']}")
+    print(f"  di cui per errori di rete: {stats['errors']}")
     print(f"  scartate perché l'ID Cardmarket non corrisponde: {stats['id_mismatch']}")
     print(f"  non abbinate a TCGdex: {unmatched_cards} (di cui in {len(unmatched_sets)} espansioni non trovate)")
     by_lang = {}
