@@ -126,6 +126,10 @@ def prune_history(history, keep_days):
 # Scansione
 # ---------------------------------------------------------------------------
 
+# Errori di fila di Cardtrader dopo cui il giro si ferma e risulta fallito
+MAX_ERRORS_IN_A_ROW = 15
+
+
 def is_reverse(product):
     return is_true(find_prop(product, "reverse"))
 
@@ -155,8 +159,10 @@ def deals_for_group(bp_id, bp, exp, reverse, eligible, settings, sent_alerts, cm
     cands = [(x, p) for x, p, hub in eligible if hub or not settings["ct_zero_only"]]
     if cands:
         x, p = min(cands, key=lambda c: c[0])
+        already = sent_alerts.get(f"{bp_id}:{p.get('id')}")
         stats["closest"].append((round(net - x, 2), round((net - x) / x * 100), bp.get("name"),
-                                 exp["name"], x, ref, get_language(p) or "?"))
+                                 exp["name"], x, ref, get_language(p) or "?",
+                                 (already or {}).get("d") or ("?" if already else None)))
     if max_price <= 0:
         return found
     if len(eligible) >= 3:
@@ -415,6 +421,8 @@ def main():
     langs_seen = {}
     sample_printed = False
     deals_by_card = {}
+    errors = errors_in_a_row = 0
+    failure = None
     for i, (exp_id, exp) in enumerate(expansions.items(), 1):
         if i % 25 == 0 or i == len(expansions):
             print(f"  ...controllate {i}/{len(expansions)} espansioni")
@@ -422,7 +430,16 @@ def main():
             products = client.get_marketplace_products_by_expansion(int(exp_id))
         except Exception as e:
             print(f"  ! Errore recuperando le inserzioni di {exp['name']}: {e}")
+            errors += 1
+            errors_in_a_row += 1
+            if errors_in_a_row >= MAX_ERRORS_IN_A_ROW:
+                # token scaduto o Cardtrader giù: inutile insistere. Il giro
+                # risulterà fallito (GitHub lo segnala) invece che "riuscito" a vuoto
+                failure = f"Cardtrader non risponde: {errors_in_a_row} errori di fila ({e})"
+                print(f"  ! {failure}: interrompo la scansione")
+                break
             continue
+        errors_in_a_row = 0
         for lst in products.values():
             for p in lst:
                 lg = get_language(p) or "?"
@@ -444,8 +461,12 @@ def main():
 
     closest = sorted(stats["closest"], key=lambda c: -c[0])[:15]
     print("Le 15 carte più vicine a un'occasione (guadagno netto comprando la copia CT Zero più economica):")
-    for g, m, name, exp_name, price, ref, lang in closest:
-        print(f"  {g:+.2f} € ({m:+d}%)  {name} · {exp_name} · {lang} · compri a {price:.2f} €, rivendi a {ref:.2f} €")
+    for g, m, name, exp_name, price, ref, lang, notified in closest:
+        # "già segnalata": la stessa inserzione è già stata mandata e torna solo
+        # se scende di almeno renotify_if_cheaper_pct%
+        seen = f" · già segnalata il {notified}" if notified else ""
+        print(f"  {g:+.2f} € ({m:+d}%)  {name} · {exp_name} · {lang} · compri a {price:.2f} €, "
+              f"rivendi a {ref:.2f} €{seen}")
     for soglia in (0, 1, 2, 3, 5):
         n = sum(1 for c in stats["closest"] if c[0] >= soglia and c[1] >= 0)
         print(f"  carte con guadagno >= {soglia} €: {n}")
@@ -494,6 +515,13 @@ def main():
         save_json(BOT_STATE_FILE, bot_state)
     print(f"Scansione completata in {round(time.time() - start)}s. "
           f"Messaggi: {sent_msgs}, occasioni notificate: {total}.")
+    if errors:
+        print(f"Espansioni non scaricate per errore: {errors}/{len(expansions)}")
+    if failure is None and expansions and errors == len(expansions):
+        failure = f"Cardtrader ha dato errore su tutte le {errors} espansioni"
+    if failure:
+        # stati già salvati e occasioni trovate già mandate: ora il giro fallisce
+        sys.exit(f"GIRO FALLITO: {failure}")
 
 
 if __name__ == "__main__":

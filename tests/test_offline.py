@@ -1,7 +1,6 @@
 """Test senza rete con Cardtrader e Telegram finti.
 Uso: python tests/test_offline.py"""
 import json, os, shutil, sys, tempfile
-from datetime import timedelta
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 import build_card_index, monitor, telegram_bot, state  # noqa: E402
@@ -175,4 +174,60 @@ tg.updates = [{"update_id": 5, "message": {"chat": {"id": 999}, "text": "/pausa"
 FakeTG.sent = []
 telegram_bot.process_commands(tg, c, bs, sa)
 assert bs["telegram_offset"] == 7 and not bs["paused"] and len(FakeTG.sent) == 1
+# --- log "più vicine": segna le inserzioni già segnalate ----------------------
+st = {"closest": [], "suspect_ref": 0}
+sett = {"sell_price": "low", "fee_pct": 5, "extra_cost": 0.5, "min_reference": 2, "min_profit": 5,
+        "min_pct": 10, "ct_zero_only": True, "deal_countries": set(), "renotify_pct": 10}
+items = [(60.0, prod(501, 7, 60), True), (90.0, prod(502, 7, 90), True), (95.0, prod(503, 7, 95), True)]
+bp7, exp7 = {"name": "Aqua Patch"}, {"name": "Alolan Moonlight"}
+found = monitor.deals_for_group("7", bp7, exp7, False, items, sett, {"7:501": {"p": 6000, "d": "2026-11-22"}},
+                                {"low": 80}, st)
+assert found == [] and st["closest"][0][-1] == "2026-11-22", st      # già mandata: niente doppione
+st["closest"] = []
+found = monitor.deals_for_group("7", bp7, exp7, False, items, sett, {}, {"low": 80}, st)
+assert len(found) == 1 and st["closest"][0][-1] is None, (found, st)
+print("LOG PIÙ VICINE OK")
+
+# --- Cardtrader che risponde solo errori: il giro risulta fallito -------------
+orig = FakeCT.get_marketplace_products_by_expansion
+def always_401(self, eid, language=None):
+    raise RuntimeError("401 Unauthorized")
+FakeCT.get_marketplace_products_by_expansion = always_401
+try:
+    monitor.main()
+    raise AssertionError("doveva fallire")
+except SystemExit as e:
+    assert "GIRO FALLITO" in str(e), e
+FakeCT.get_marketplace_products_by_expansion = orig
+monitor.main()        # con Cardtrader di nuovo a posto il giro torna normale
+print("CARDTRADER IN ERRORE: GIRO FALLITO OK")
+
+# --- Retry-After: decimali o date non fanno fallire la richiesta --------------
+import cardtrader_api  # noqa: E402
+assert cardtrader_api.retry_after_seconds("7") == 7
+assert cardtrader_api.retry_after_seconds("1.5") == 1.5
+assert cardtrader_api.retry_after_seconds("Wed, 21 Oct 2026 07:28:00 GMT") == 10
+assert cardtrader_api.retry_after_seconds(None) == 10
+assert cardtrader_api.retry_after_seconds("3600") == 60
+print("RETRY-AFTER OK")
+# --- prezzi Cardmarket: una carta in errore non ferma l'aggiornamento ----------
+import requests  # noqa: E402
+import update_cardmarket_prices as ucp  # noqa: E402
+cwd = os.getcwd()
+os.chdir(tempfile.mkdtemp())
+json.dump({"expansions": {"1": {"name": "Set", "blueprints": {
+    "10": {"name": "A", "number": "1"}, "11": {"name": "B", "number": "2"}}}}}, open("cards_index.json", "w"))
+def finto_get(path, lang):
+    if path == "/sets":
+        return [{"id": "s1", "name": "Set"}]
+    if path == "/sets/s1":
+        return {"cards": [{"id": "s1-1", "localId": "1"}, {"id": "s1-2", "localId": "2"}]}
+    if path == "/cards/s1-1":
+        raise requests.ConnectionError("giù")
+    return {"pricing": {"cardmarket": {"low": 3.0, "trend": 4.0}}}
+ucp.get = finto_get
+ucp.main()
+assert list(json.load(open("cardmarket_prices.json"))["cards"]) == ["11"]
+os.chdir(cwd)
+print("PREZZI CARDMARKET CON UN ERRORE OK")
 print("TUTTI I TEST OK")

@@ -20,6 +20,17 @@ GAME_KEYWORDS = {
 }
 
 
+def retry_after_seconds(value, default=10, cap=60):
+    """Secondi da aspettare dopo un 429. Retry-After può essere un numero
+    intero, decimale ("1.5") o una data HTTP: un valore non intero faceva
+    fallire la richiesta (ValueError) invece di aspettare."""
+    try:
+        wait = float(value)
+    except (TypeError, ValueError):
+        return default
+    return min(max(wait, 1.0), cap)
+
+
 class CardTraderClient:
     def __init__(self, token: str, request_delay: float = 0.6):
         self.session = requests.Session()
@@ -32,11 +43,21 @@ class CardTraderClient:
 
     def _get(self, path: str, params: dict | None = None):
         url = f"{BASE_URL}{path}"
-        resp = self.session.get(url, params=params, timeout=60)
+        try:
+            resp = self.session.get(url, params=params, timeout=60)
+        except requests.RequestException as e:
+            # connessione caduta o troppo lenta: un secondo tentativo
+            print(f"  Richiesta non riuscita ({type(e).__name__}), riprovo...")
+            resp = None
         time.sleep(self.request_delay)
+        if resp is None or resp.status_code >= 500:
+            # errore momentaneo del server (502/503/504): riprova una volta
+            time.sleep(2)
+            resp = self.session.get(url, params=params, timeout=60)
+            time.sleep(self.request_delay)
         if resp.status_code == 429:
             # Rate limited: aspetta e riprova una volta
-            wait = int(resp.headers.get("Retry-After", 10))
+            wait = retry_after_seconds(resp.headers.get("Retry-After"))
             print(f"  Rate limit raggiunto, attendo {wait}s...")
             time.sleep(wait)
             resp = self.session.get(url, params=params, timeout=60)
