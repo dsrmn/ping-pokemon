@@ -5,6 +5,7 @@
   price_history.json  una mediana al giorno per ogni versione di carta
 """
 import json
+import os
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -32,12 +33,16 @@ def load_json(path, default):
 
 
 def save_json(path, data, indent=2, compact=False):
-    with open(path, "w", encoding="utf-8") as f:
+    # scrive su un file temporaneo e poi lo sostituisce in un colpo solo: se il
+    # giro viene interrotto a metà scrittura il file vecchio resta intatto
+    tmp = f"{path}.tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
         if compact:
             json.dump(data, f, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
         else:
             json.dump(data, f, indent=indent, ensure_ascii=False)
         f.write("\n")
+    os.replace(tmp, path)
 
 
 def load_bot_state():
