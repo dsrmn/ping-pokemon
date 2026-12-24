@@ -263,4 +263,30 @@ ucp.main()
 assert list(json.load(open("cardmarket_prices.json"))["cards"]) == ["11"]
 os.chdir(cwd)
 print("PREZZI CARDMARKET CON UN ERRORE OK")
+# --- Telegram: un 429 o una connessione caduta si riprovano una volta ----------
+class Risp:
+    def __init__(self, code, data=None, headers=None):
+        self.status_code, self._data, self.headers, self.text = code, data, headers or {}, str(data)
+    def json(self):
+        if self._data is None:
+            raise ValueError("niente JSON")
+        return self._data
+risposte = []
+def finto_post(url, json=None, timeout=None):
+    r = risposte.pop(0)
+    if isinstance(r, Exception):
+        raise r
+    return r
+telegram_bot.requests.post = finto_post
+tgr = telegram_bot.Telegram("t", "42")
+risposte[:] = [Risp(429, {"ok": False, "parameters": {"retry_after": 3}}), Risp(200, {"ok": True})]
+assert tgr.send("ciao") and risposte == []
+risposte[:] = [requests.ConnectionError("giù"), Risp(200, {"ok": True})]
+assert tgr.send("ciao") and risposte == []
+risposte[:] = [Risp(429, {}), Risp(429, {})]           # due rifiuti di fila: niente terzo tentativo
+assert not tgr.send("ciao") and risposte == []
+assert telegram_bot.retry_after(Risp(429, None, {"Retry-After": "7"})) == 7
+assert telegram_bot.retry_after(Risp(429, {"parameters": {"retry_after": 999}})) == 30
+assert telegram_bot.retry_after(Risp(429, None)) == 5
+print("TELEGRAM 429 OK")
 print("TUTTI I TEST OK")
