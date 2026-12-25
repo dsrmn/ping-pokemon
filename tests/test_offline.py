@@ -175,9 +175,10 @@ FakeTG.sent = []
 telegram_bot.process_commands(tg, c, bs, sa)
 assert bs["telegram_offset"] == 7 and not bs["paused"] and len(FakeTG.sent) == 1
 # --- log "più vicine": segna le inserzioni già segnalate ----------------------
-st = {"closest": [], "suspect_ref": 0}
+st = {"closest": [], "suspect_ref": 0, "near": [], "near_suspect": 0}
 sett = {"sell_price": "low", "fee_pct": 5, "extra_cost": 0.5, "min_reference": 2, "min_profit": 5,
-        "min_pct": 10, "ct_zero_only": True, "deal_countries": set(), "renotify_pct": 10}
+        "min_pct": 10, "ct_zero_only": True, "deal_countries": set(), "renotify_pct": 10,
+        "near_min_profit": 1}
 items = [(60.0, prod(501, 7, 60), True), (90.0, prod(502, 7, 90), True), (95.0, prod(503, 7, 95), True)]
 bp7, exp7 = {"name": "Aqua Patch"}, {"name": "Alolan Moonlight"}
 found = monitor.deals_for_group("7", bp7, exp7, False, items, sett, {"7:501": {"p": 6000, "d": "2026-11-22"}},
@@ -187,6 +188,36 @@ st["closest"] = []
 found = monitor.deals_for_group("7", bp7, exp7, False, items, sett, {}, {"low": 80}, st)
 assert len(found) == 1 and st["closest"][0][-1] is None, (found, st)
 print("LOG PIÙ VICINE OK")
+
+# --- quasi occasioni nel riepilogo serale -------------------------------------
+def quasi(items, low, **kw):
+    st = {"closest": [], "suspect_ref": 0, "near": [], "near_suspect": 0}
+    found = monitor.deals_for_group("7", bp7, exp7, False, items, {**sett, **kw}, {}, {"low": low}, st)
+    return found, st
+# incasso 75,50 €: 72 € -> +3,50 € quasi; 73 € doppione della stessa carta; 75 € -> +0,50 € no; 71 € non CT Zero no
+items = [(72.0, prod(601, 7, 72), True), (73.0, prod(602, 7, 73), True), (75.0, prod(603, 7, 75), True),
+         (71.0, prod(604, 7, 71), False), (90.0, prod(605, 7, 90), True), (95.0, prod(606, 7, 95), True),
+         (99.0, prod(607, 7, 99), True)]
+found, st = quasi(items, 80)
+assert found == [] and [n["price"] for n in st["near"]] == [72, 73], st
+# guadagno sopra i 5 € ma margine sotto il 10%: quasi occasione
+found, st2 = quasi([(70.0, prod(608, 7, 70), True)], 80)
+assert found == [] and st2["near"][0]["profit"] == 5.5, st2
+# un'occasione vera non è anche una quasi occasione
+found, st2 = quasi([(60.0, prod(609, 7, 60), True)], 80)
+assert len(found) == 1 and st2["near"] == [], st2
+# carta economica: non può dare 5 € di guadagno, ma una quasi occasione sì (incasso 4,25 €)
+found, st2 = quasi([(2.0, prod(610, 7, 2), True)], 5)
+assert found == [] and st2["near"][0]["profit"] == 2.25, st2
+# quasi tutte le copie sotto soglia: prezzo Cardmarket incoerente, niente
+found, st2 = quasi([(72.0, prod(611 + i, 7, 72), True) for i in range(3)], 80)
+assert st2["near"] == [] and st2["near_suspect"] == 1, st2
+scfg = {"min_reference_eur": 5, "move_pct": 25, "max_lines": 10}
+txt = monitor.build_daily_summary({"expansions": {}}, {}, {}, scfg, st["near"], sett)
+assert txt.count("•") == 1 and "Quasi occasioni" in txt and "72,00 €" in txt and "+3,50 €" in txt, txt
+assert "Quasi occasioni" not in monitor.build_daily_summary({"expansions": {}}, {}, {}, scfg, [], sett)
+print(txt)
+print("QUASI OCCASIONI OK")
 
 # --- Cardtrader che risponde solo errori: il giro risulta fallito -------------
 orig = FakeCT.get_marketplace_products_by_expansion
