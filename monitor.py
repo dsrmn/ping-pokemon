@@ -73,6 +73,15 @@ def is_true(value):
     return value is True or str(value).lower() in ("true", "1", "yes")
 
 
+def is_graded_or_altered(product):
+    """Carta gradata, alterata o firmata: prezzi a parte, mai un'occasione.
+    Ogni proprietà si controlla da sola: find_prop con più nomi insieme
+    restituiva solo la prima trovata ("signed": False) e una carta alterata
+    passava."""
+    return bool(product.get("graded")) or any(is_true(find_prop(product, k))
+                                              for k in ("graded", "altered", "signed"))
+
+
 def get_language(product):
     """Codice lingua dell'inserzione ('en', 'jp', ...) o None se manca."""
     value = find_prop(product, "language")
@@ -242,7 +251,7 @@ def check_expansion(exp, products_by_bp, settings, sent_alerts, history, prices,
                 continue
             if p.get("on_vacation") or (p.get("user") or {}).get("on_vacation"):
                 continue
-            if p.get("graded") or is_true(find_prop(p, "graded", "altered", "signed")):
+            if is_graded_or_altered(p):
                 continue
             lang = get_language(p)
             if lang and lang not in settings["languages"]:

@@ -208,6 +208,13 @@ monitor.main()
 MARKET[100][1].pop()
 print("PREZZO ZERO OK")
 
+# --- carte alterate o firmate: escluse anche se "signed" viene prima di "altered"
+assert monitor.is_graded_or_altered(prod(1, 1, 5, signed=False, altered=True))
+assert monitor.is_graded_or_altered(prod(1, 1, 5, signed="true", altered=False))
+assert monitor.is_graded_or_altered(prod(1, 1, 5, graded=True))
+assert not monitor.is_graded_or_altered(prod(1, 1, 5, signed=False, altered=False))
+print("ALTERATE E FIRMATE ESCLUSE OK")
+
 # --- più di 5 occasioni sulla stessa carta: segnate solo le 5 mostrate -------
 cmf = json.load(open("cardmarket_prices.json")); cmf["cards"]["1"]["low"] = 90
 json.dump(cmf, open("cardmarket_prices.json", "w"))
