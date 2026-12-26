@@ -268,8 +268,47 @@ def finto_get(path, lang):
 ucp.get = finto_get
 ucp.main()
 assert list(json.load(open("cardmarket_prices.json"))["cards"]) == ["11"]
-os.chdir(cwd)
 print("PREZZI CARDMARKET CON UN ERRORE OK")
+# --- TCGdex sovraccarico (503 a ogni tentativo): errore, non "senza prezzo" ----
+import importlib, types  # noqa: E402
+ucp = importlib.reload(ucp)  # di nuovo la get vera (sopra era stata sostituita)
+class RispTcg:
+    status_code, headers = 503, {}
+_chiamate = []
+ucp.session.get = lambda url, timeout=None: (_chiamate.append(url), RispTcg())[1]
+ucp.time = types.SimpleNamespace(sleep=lambda s: None, time=ucp.time.time)
+try:
+    ucp.get("/cards/x", "en")
+    raise AssertionError("doveva sollevare un errore")
+except requests.HTTPError as e:
+    assert "503" in str(e) and len(_chiamate) == 4, (e, _chiamate)
+# un set che non si scarica non ferma l'aggiornamento: le altre carte hanno il prezzo
+json.dump({"expansions": {
+    "1": {"name": "Set", "blueprints": {"10": {"name": "A", "number": "1"}, "11": {"name": "B", "number": "2"}}},
+    "2": {"name": "Altro", "blueprints": {"20": {"name": "C", "number": "1"}}}}}, open("cards_index.json", "w"))
+def finto_get2(path, lang):
+    if path == "/sets":
+        return [{"id": "s1", "name": "Set"}, {"id": "s2", "name": "Altro"}]
+    if path == "/sets/s1":
+        raise requests.HTTPError("TCGdex: errore 503 dopo 4 tentativi")
+    if path == "/sets/s2":
+        return {"cards": [{"id": "s2-1", "localId": "1"}]}
+    return {"pricing": {"cardmarket": {"low": 3.0, "trend": 4.0}}}
+ucp.get = finto_get2
+ucp.main()
+assert list(json.load(open("cardmarket_prices.json"))["cards"]) == ["20"]
+# elenco set non scaricabile: niente file nuovo (resta quello di ieri)
+def finto_get3(path, lang):
+    raise requests.HTTPError("TCGdex: errore 503 dopo 4 tentativi")
+ucp.get = finto_get3
+try:
+    ucp.main()
+    raise AssertionError("doveva fermarsi")
+except SystemExit as e:
+    assert "TCGdex non risponde" in str(e), e
+assert list(json.load(open("cardmarket_prices.json"))["cards"]) == ["20"]
+os.chdir(cwd)
+print("TCGDEX SOVRACCARICO OK")
 # --- Telegram: un 429 o una connessione caduta si riprovano una volta ----------
 class Risp:
     def __init__(self, code, data=None, headers=None):
