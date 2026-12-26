@@ -41,7 +41,11 @@ session.headers.update({"Accept": "application/json", "User-Agent": "ping-pokemo
 
 
 def get(path, lang):
+    """JSON di TCGdex, None se la risorsa non esiste (404). Se TCGdex resta
+    sovraccarico (429/5xx) per tutti i tentativi solleva un errore invece di
+    rispondere None: prima una carta o un set "giù" sembravano senza prezzo."""
     url = API.format(lang=lang) + path
+    status = None
     for attempt in range(4):
         try:
             resp = session.get(url, timeout=30)
@@ -54,11 +58,13 @@ def get(path, lang):
         if resp.status_code == 404:
             return None
         if resp.status_code in (429, 500, 502, 503, 504):
-            time.sleep(retry_after_seconds(resp.headers.get("Retry-After"), default=5 * (attempt + 1)))
+            status = resp.status_code
+            if attempt < 3:
+                time.sleep(retry_after_seconds(resp.headers.get("Retry-After"), default=5 * (attempt + 1)))
             continue
         resp.raise_for_status()
         return resp.json()
-    return None
+    raise requests.HTTPError(f"TCGdex {lang}{path}: errore {status} dopo 4 tentativi")
 
 
 def norm_name(text):
@@ -99,7 +105,12 @@ def load_sets():
     """{(tipo, chiave): (lang, set_id)} per tutti i set TCGdex."""
     lookup = {}
     for lang in LANGS:
-        sets = get("/sets", lang) or []
+        try:
+            sets = get("/sets", lang) or []
+        except requests.RequestException as e:
+            # senza l'elenco set di una lingua tutte le sue carte resterebbero
+            # senza prezzo per un giorno: meglio tenere il file di ieri
+            sys.exit(f"TCGdex non risponde ({e}): prezzi NON aggiornati (resta il file di ieri).")
         print(f"TCGdex {lang}: {len(sets)} set")
         for s in sets:
             sid = s.get("id")
@@ -155,6 +166,7 @@ def main():
     jobs = []           # (bp_id, lang, tcgdex_card_id, cm_ids)
     unmatched_sets = []
     unmatched_cards = 0
+    set_errors = 0
     for exp_id, exp in index["expansions"].items():
         # prima il nome, poi il codice (i codici possono coincidere tra set EN e JP)
         keys = sorted(expansion_keys(exp), key=lambda k: k[0] != "name")
@@ -164,7 +176,15 @@ def main():
             unmatched_cards += len(exp["blueprints"])
             continue
         if found not in set_cards:
-            data = get(f"/sets/{found[1]}", found[0]) or {}
+            try:
+                data = get(f"/sets/{found[1]}", found[0]) or {}
+            except requests.RequestException as e:
+                # set non scaricabile: le sue carte restano senza prezzo in
+                # questo giro, ma è contato come errore di rete, non "non trovato"
+                print(f"  ! set {found[1]} ({found[0]}): {e}")
+                set_errors += 1
+                unmatched_cards += len(exp["blueprints"])
+                continue
             set_cards[found] = {norm_number(c.get("localId")): c["id"]
                                 for c in data.get("cards", []) if c.get("id")}
         by_number = set_cards[found]
@@ -211,7 +231,8 @@ def main():
     print(f"  senza prezzo su Cardmarket: {stats['no_price']}")
     print(f"  di cui per errori di rete: {stats['errors']}")
     print(f"  scartate perché l'ID Cardmarket non corrisponde: {stats['id_mismatch']}")
-    print(f"  non abbinate a TCGdex: {unmatched_cards} (di cui in {len(unmatched_sets)} espansioni non trovate)")
+    print(f"  non abbinate a TCGdex: {unmatched_cards} (di cui in {len(unmatched_sets)} espansioni non trovate"
+          + (f", in {set_errors} set non scaricati per errori di rete" if set_errors else "") + ")")
     by_lang = {}
     for v in out.values():
         by_lang[v["lang"]] = by_lang.get(v["lang"], 0) + 1

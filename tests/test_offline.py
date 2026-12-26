@@ -202,6 +202,46 @@ FakeCT.get_marketplace_products_by_expansion = orig
 monitor.main()        # con Cardtrader di nuovo a posto il giro torna normale
 print("CARDTRADER IN ERRORE: GIRO FALLITO OK")
 
+# --- inserzione a 0 €: scartata, il giro non si ferma ------------------------
+MARKET[100][1].append(prod(700, 1, 0))
+monitor.main()
+MARKET[100][1].pop()
+print("PREZZO ZERO OK")
+
+# --- carte alterate o firmate: escluse anche se "signed" viene prima di "altered"
+assert monitor.is_graded_or_altered(prod(1, 1, 5, signed=False, altered=True))
+assert monitor.is_graded_or_altered(prod(1, 1, 5, signed="true", altered=False))
+assert monitor.is_graded_or_altered(prod(1, 1, 5, graded=True))
+assert not monitor.is_graded_or_altered(prod(1, 1, 5, signed=False, altered=False))
+print("ALTERATE E FIRMATE ESCLUSE OK")
+
+# --- più di 5 occasioni sulla stessa carta: segnate solo le 5 mostrate -------
+cmf = json.load(open("cardmarket_prices.json")); cmf["cards"]["1"]["low"] = 90
+json.dump(cmf, open("cardmarket_prices.json", "w"))
+for i in range(8):
+    MARKET[100][1].append(prod(800 + i, 1, 95))            # inserzioni normali: mediana alta
+for i in range(6):
+    MARKET[100][1].append(prod(601 + i, 1, 31 + i))         # 6 nuove + la n. 99 a 30 € = 7 occasioni
+FakeTG.sent = []
+monitor.main()
+msgs = [m for m in FakeTG.sent if m.startswith("⚡") and "Charizard ex" in m]
+assert len(msgs) == 1 and "7 occasioni" in msgs[0] and "altre 2" in msgs[0], FakeTG.sent
+sent = json.load(open("sent_alerts.json"))
+nuove = {k for k in sent if k in {"1:99"} | {f"1:{601 + i}" for i in range(6)}}
+assert nuove == {"1:99", "1:601", "1:602", "1:603", "1:604"}, nuove   # le 5 più convenienti
+FakeTG.sent = []
+monitor.main()                                                         # le altre 2 al giro dopo
+msgs = [m for m in FakeTG.sent if m.startswith("⚡") and "Charizard ex" in m]
+assert len(msgs) == 1 and "2 occasioni" in msgs[0], FakeTG.sent
+sent = json.load(open("sent_alerts.json"))
+assert "1:605" in sent and "1:606" in sent
+del MARKET[100][1][-14:]
+print("OLTRE LE 5 INSERZIONI OK")
+
+# --- salvataggio atomico: nessun file .tmp lasciato in giro --------------------
+state.save_json("prova.json", {"a": 1})
+assert state.load_json("prova.json", None) == {"a": 1} and not os.path.exists("prova.json.tmp")
+
 # --- Retry-After: decimali o date non fanno fallire la richiesta --------------
 import cardtrader_api  # noqa: E402
 assert cardtrader_api.retry_after_seconds("7") == 7
@@ -228,6 +268,71 @@ def finto_get(path, lang):
 ucp.get = finto_get
 ucp.main()
 assert list(json.load(open("cardmarket_prices.json"))["cards"]) == ["11"]
-os.chdir(cwd)
 print("PREZZI CARDMARKET CON UN ERRORE OK")
+# --- TCGdex sovraccarico (503 a ogni tentativo): errore, non "senza prezzo" ----
+import importlib, types  # noqa: E402
+ucp = importlib.reload(ucp)  # di nuovo la get vera (sopra era stata sostituita)
+class RispTcg:
+    status_code, headers = 503, {}
+_chiamate = []
+ucp.session.get = lambda url, timeout=None: (_chiamate.append(url), RispTcg())[1]
+ucp.time = types.SimpleNamespace(sleep=lambda s: None, time=ucp.time.time)
+try:
+    ucp.get("/cards/x", "en")
+    raise AssertionError("doveva sollevare un errore")
+except requests.HTTPError as e:
+    assert "503" in str(e) and len(_chiamate) == 4, (e, _chiamate)
+# un set che non si scarica non ferma l'aggiornamento: le altre carte hanno il prezzo
+json.dump({"expansions": {
+    "1": {"name": "Set", "blueprints": {"10": {"name": "A", "number": "1"}, "11": {"name": "B", "number": "2"}}},
+    "2": {"name": "Altro", "blueprints": {"20": {"name": "C", "number": "1"}}}}}, open("cards_index.json", "w"))
+def finto_get2(path, lang):
+    if path == "/sets":
+        return [{"id": "s1", "name": "Set"}, {"id": "s2", "name": "Altro"}]
+    if path == "/sets/s1":
+        raise requests.HTTPError("TCGdex: errore 503 dopo 4 tentativi")
+    if path == "/sets/s2":
+        return {"cards": [{"id": "s2-1", "localId": "1"}]}
+    return {"pricing": {"cardmarket": {"low": 3.0, "trend": 4.0}}}
+ucp.get = finto_get2
+ucp.main()
+assert list(json.load(open("cardmarket_prices.json"))["cards"]) == ["20"]
+# elenco set non scaricabile: niente file nuovo (resta quello di ieri)
+def finto_get3(path, lang):
+    raise requests.HTTPError("TCGdex: errore 503 dopo 4 tentativi")
+ucp.get = finto_get3
+try:
+    ucp.main()
+    raise AssertionError("doveva fermarsi")
+except SystemExit as e:
+    assert "TCGdex non risponde" in str(e), e
+assert list(json.load(open("cardmarket_prices.json"))["cards"]) == ["20"]
+os.chdir(cwd)
+print("TCGDEX SOVRACCARICO OK")
+# --- Telegram: un 429 o una connessione caduta si riprovano una volta ----------
+class Risp:
+    def __init__(self, code, data=None, headers=None):
+        self.status_code, self._data, self.headers, self.text = code, data, headers or {}, str(data)
+    def json(self):
+        if self._data is None:
+            raise ValueError("niente JSON")
+        return self._data
+risposte = []
+def finto_post(url, json=None, timeout=None):
+    r = risposte.pop(0)
+    if isinstance(r, Exception):
+        raise r
+    return r
+telegram_bot.requests.post = finto_post
+tgr = telegram_bot.Telegram("t", "42")
+risposte[:] = [Risp(429, {"ok": False, "parameters": {"retry_after": 3}}), Risp(200, {"ok": True})]
+assert tgr.send("ciao") and risposte == []
+risposte[:] = [requests.ConnectionError("giù"), Risp(200, {"ok": True})]
+assert tgr.send("ciao") and risposte == []
+risposte[:] = [Risp(429, {}), Risp(429, {})]           # due rifiuti di fila: niente terzo tentativo
+assert not tgr.send("ciao") and risposte == []
+assert telegram_bot.retry_after(Risp(429, None, {"Retry-After": "7"})) == 7
+assert telegram_bot.retry_after(Risp(429, {"parameters": {"retry_after": 999}})) == 30
+assert telegram_bot.retry_after(Risp(429, None)) == 5
+print("TELEGRAM 429 OK")
 print("TUTTI I TEST OK")

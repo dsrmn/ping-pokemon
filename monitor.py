@@ -73,6 +73,15 @@ def is_true(value):
     return value is True or str(value).lower() in ("true", "1", "yes")
 
 
+def is_graded_or_altered(product):
+    """Carta gradata, alterata o firmata: prezzi a parte, mai un'occasione.
+    Ogni proprietà si controlla da sola: find_prop con più nomi insieme
+    restituiva solo la prima trovata ("signed": False) e una carta alterata
+    passava."""
+    return bool(product.get("graded")) or any(is_true(find_prop(product, k))
+                                              for k in ("graded", "altered", "signed"))
+
+
 def get_language(product):
     """Codice lingua dell'inserzione ('en', 'jp', ...) o None se manca."""
     value = find_prop(product, "language")
@@ -235,11 +244,14 @@ def check_expansion(exp, products_by_bp, settings, sent_alerts, history, prices,
         for p in products_by_bp.get(int(bp_id), []):
             price_info = p.get("price", {}) or {}
             cents = price_info.get("cents")
-            if cents is None or price_info.get("currency", "EUR") != "EUR":
+            # prezzo mancante, zero o non numerico: inserzione scartata (con 0
+            # il calcolo del margine dividerebbe per zero e fermerebbe il giro)
+            if (not isinstance(cents, (int, float)) or isinstance(cents, bool) or cents <= 0
+                    or price_info.get("currency", "EUR") != "EUR"):
                 continue
             if p.get("on_vacation") or (p.get("user") or {}).get("on_vacation"):
                 continue
-            if p.get("graded") or is_true(find_prop(p, "graded", "altered", "signed")):
+            if is_graded_or_altered(p):
                 continue
             lang = get_language(p)
             if lang and lang not in settings["languages"]:
@@ -488,16 +500,21 @@ def main():
             if sent_msgs >= max_msgs:
                 print(f"  Limite di {max_msgs} messaggi raggiunto: il resto al prossimo giro.")
                 break
-            best = sorted(deals, key=lambda x: (x["discount"] >= SUSPICIOUS_DISCOUNT, -x["profit"]))[0]
+            ordered = sorted(deals, key=lambda x: (x["discount"] >= SUSPICIOUS_DISCOUNT, -x["profit"]))
+            best = ordered[0]
             if not tg.send(format_message(card, deals), image_url=best.get("image")):
                 print("  Telegram ha rifiutato l'invio: il resto verrà ritentato al prossimo giro.")
                 break
-            for x in deals:
+            # si segnano come notificate solo le inserzioni mostrate nel messaggio:
+            # quelle oltre il limite ("…e altre N") restano per il giro dopo
+            shown = ordered[:MAX_LISTINGS_PER_MESSAGE]
+            for x in shown:
                 sent_alerts[x["alert_key"]] = {"p": int(round(x["price"] * 100)), "d": today(),
                                                "n": card, "s": x["margin"], "g": x["profit"]}
             sent_msgs += 1
-            total += len(deals)
-            print(f"  -> Notificata: {card} ({len(deals)})")
+            total += len(shown)
+            print(f"  -> Notificata: {card} ({len(shown)}"
+                  + (f", altre {len(deals) - len(shown)} al prossimo giro)" if len(deals) > len(shown) else ")"))
             if not dry_run:
                 time.sleep(1)
 
