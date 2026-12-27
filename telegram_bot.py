@@ -22,6 +22,7 @@ Uso dal workflow:  python telegram_bot.py   (elabora i comandi in attesa)
 import html
 import os
 import sys
+import time
 
 import requests
 
@@ -46,6 +47,23 @@ HELP = (
 )
 
 
+def retry_after(resp, default=5, cap=30):
+    """Secondi da aspettare dopo un 429 di Telegram: parameters.retry_after
+    nel JSON o l'intestazione Retry-After; valori strani -> default."""
+    value = None
+    try:
+        value = (resp.json().get("parameters") or {}).get("retry_after")
+    except (ValueError, AttributeError):
+        pass
+    if value is None:
+        value = resp.headers.get("Retry-After")
+    try:
+        wait = float(value)
+    except (TypeError, ValueError):
+        return default
+    return min(max(wait, 1.0), cap)
+
+
 class Telegram:
     def __init__(self, token, chat_id, dry_run=False):
         self.token = token
@@ -56,9 +74,12 @@ class Telegram:
         resp = requests.post(API.format(token=self.token, method=method), json=payload, timeout=30)
         return resp
 
-    def send(self, text, image_url=None):
+    def send(self, text, image_url=None, _retry=True):
         """True se inviato (o in dry-run). Con image_url Telegram mostra una
-        piccola anteprima dell'immagine accanto al testo."""
+        piccola anteprima dell'immagine accanto al testo.
+        Un errore di rete o un 429 (troppi messaggi) si riprova una volta,
+        dopo l'attesa indicata da Telegram (al massimo 30 s): prima il primo
+        rifiuto fermava tutti gli invii del giro."""
         if self.dry_run:
             print("----- [dry-run] messaggio Telegram -----\n" + text
                   + (f"\n[immagine: {image_url}]" if image_url else "") + "\n")
@@ -72,11 +93,19 @@ class Telegram:
                               parse_mode="HTML", link_preview_options=preview)
         except requests.RequestException as e:
             print(f"  ! Errore invio Telegram: {e}")
+            if _retry:
+                time.sleep(3)
+                return self.send(text, image_url, _retry=False)
             return False
+        if resp.status_code == 429 and _retry:
+            wait = retry_after(resp)
+            print(f"  ! Telegram: troppi messaggi, riprovo tra {wait} s")
+            time.sleep(wait)
+            return self.send(text, image_url, _retry=False)
         if resp.status_code == 400 and image_url:
             # anteprima rifiutata (es. immagine non raggiungibile): riprova senza
             print(f"  ! Anteprima immagine rifiutata, invio senza: {resp.text[:120]}")
-            return self.send(text)
+            return self.send(text, _retry=_retry)
         if resp.status_code != 200:
             print(f"  ! Errore invio Telegram: {resp.status_code} {resp.text}")
             return False
