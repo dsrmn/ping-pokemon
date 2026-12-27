@@ -46,7 +46,8 @@
     "hour": 20,
     "min_reference_eur": 5,
     "move_pct": 25,
-    "max_lines": 10
+    "max_lines": 10,
+    "near_deal_min_profit_eur": 1
   },
   "notifications": {
     "max_messages_per_run": 30,

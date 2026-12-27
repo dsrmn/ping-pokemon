@@ -49,7 +49,14 @@ Filtri: solo venditori CT Zero (`ct_zero_only`), lingue in `languages`
 Venditori di tutti i Paesi (`deal_seller_countries` vuoto). Un'inserzione già
 segnalata torna solo se scende di almeno `notifications.renotify_if_cheaper_pct`%.
 
-Il riepilogo serale usa il trend Cardmarket di 7 giorni prima.
+## Riepilogo serale
+
+Dopo le `daily_summary.hour` (20:00): occasioni del giorno, carte salite o
+scese di almeno `move_pct`% (trend Cardmarket rispetto a 7 giorni prima) e
+**quasi occasioni** ancora in vendita: inserzioni con un guadagno netto di
+almeno `near_deal_min_profit_eur` (1 €) che però non arrivano al guadagno
+minimo o al margine minimo. Al massimo `max_lines` righe, prima il guadagno
+più alto.
 
 ## Comandi Telegram
 
