@@ -1,7 +1,7 @@
 {
  "version": 2,
  "fingerprint": "ab945f73a19d",
- "built_at": "2026-12-21T10:53:42+00:00",
+ "built_at": "2026-12-28T11:50:41+00:00",
  "expansions": {
   "1471": {
    "name": "League Promos",
@@ -96136,6 +96136,2157 @@
      "rarity": "Ultra Rare",
      "image": "https://www.cardtrader.com/uploads/blueprints/image/413903/show_413903-mega-rayquaza-ex-mega-attack-rare-218-165-mega-x-mega-parade.jpg",
      "cm_ids": []
+    }
+   }
+  },
+  "4965": {
+   "name": "Gem Pack Vol.7",
+   "code": "cbb7c",
+   "blueprints": {
+    "427378": {
+     "name": "Team Rocket's Raticate",
+     "number": "01-06/07",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427378/show_427378-team-rocket-s-raticate-stamped-reverse-holo-01-06-07-gem-pack-vol-7(2).webp",
+     "cm_ids": [
+      922703
+     ]
+    },
+    "427379": {
+     "name": "Team Rocket's Raticate",
+     "number": "01-07/07",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427379/show_427379-team-rocket-s-raticate-illustration-rare-01-07-07-gem-pack-vol-7(2).webp",
+     "cm_ids": [
+      922704
+     ]
+    },
+    "427385": {
+     "name": "Team Rocket's Meowth",
+     "number": "02-06/07",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427385/show_427385-team-rocket-s-meowth-stamped-reverse-holo-02-06-07-gem-pack-vol-7.webp",
+     "cm_ids": [
+      922710
+     ]
+    },
+    "427386": {
+     "name": "Team Rocket's Meowth",
+     "number": "02-07/07",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427386/show_427386-team-rocket-s-meowth-illustration-rare-02-07-07-gem-pack-vol-7(2).webp",
+     "cm_ids": [
+      922711
+     ]
+    },
+    "427392": {
+     "name": "Misty's Psyduck",
+     "number": "03-06/07",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427392/show_427392-misty-s-psyduck-stamped-reverse-holo-03-06-07-gem-pack-vol-7.webp",
+     "cm_ids": [
+      922717
+     ]
+    },
+    "427393": {
+     "name": "Misty's Psyduck",
+     "number": "03-07/07",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427393/show_427393-misty-s-psyduck-illustration-rare-03-07-07-gem-pack-vol-7(2).webp",
+     "cm_ids": [
+      922718
+     ]
+    },
+    "427399": {
+     "name": "Rapidash",
+     "number": "04-06/07",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427399/show_427399-rapidash-stamped-reverse-holo-04-06-07-gem-pack-vol-7.webp",
+     "cm_ids": [
+      922724
+     ]
+    },
+    "427400": {
+     "name": "Rapidash",
+     "number": "04-07/07",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427400/show_427400-rapidash-illustration-rare-04-07-07-gem-pack-vol-7(2).webp",
+     "cm_ids": [
+      922725
+     ]
+    },
+    "427406": {
+     "name": "Team Rocket's Weezing",
+     "number": "05-06/07",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427406/show_427406-team-rocket-s-weezing-stamped-reverse-holo-05-06-07-gem-pack-vol-7.webp",
+     "cm_ids": [
+      922731
+     ]
+    },
+    "427407": {
+     "name": "Team Rocket's Weezing",
+     "number": "05-07/07",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427407/show_427407-team-rocket-s-weezing-illustration-rare-05-07-07-gem-pack-vol-7(2).webp",
+     "cm_ids": [
+      922732
+     ]
+    },
+    "427413": {
+     "name": "Misty's Lapras",
+     "number": "06-06/07",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427413/show_427413-misty-s-lapras-stamped-reverse-holo-06-06-07-gem-pack-vol-7.webp",
+     "cm_ids": [
+      922738
+     ]
+    },
+    "427414": {
+     "name": "Misty's Lapras",
+     "number": "06-07/07",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427414/show_427414-misty-s-lapras-illustration-rare-06-07-07-gem-pack-vol-7(2).webp",
+     "cm_ids": [
+      922739
+     ]
+    },
+    "427420": {
+     "name": "Ethan's Typhlosion",
+     "number": "07-06/07",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427420/show_427420-ethan-s-typhlosion-stamped-reverse-holo-07-06-07-gem-pack-vol-7.webp",
+     "cm_ids": [
+      922745
+     ]
+    },
+    "427421": {
+     "name": "Ethan's Typhlosion",
+     "number": "07-07/07",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427421/show_427421-ethan-s-typhlosion-illustration-rare-07-07-07-gem-pack-vol-7(2).webp",
+     "cm_ids": [
+      922746
+     ]
+    },
+    "427427": {
+     "name": "Furret",
+     "number": "08-06/07",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427427/show_427427-furret-stamped-reverse-holo-08-06-07-gem-pack-vol-7.webp",
+     "cm_ids": [
+      922752
+     ]
+    },
+    "427428": {
+     "name": "Furret",
+     "number": "08-07/07",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427428/show_427428-furret-illustration-rare-08-07-07-gem-pack-vol-7(2).webp",
+     "cm_ids": [
+      922753
+     ]
+    },
+    "427434": {
+     "name": "Team Rocket's Murkrow",
+     "number": "09-06/07",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427434/show_427434-team-rocket-s-murkrow-stamped-reverse-holo-09-06-07-gem-pack-vol-7.webp",
+     "cm_ids": [
+      922759
+     ]
+    },
+    "427435": {
+     "name": "Team Rocket's Murkrow",
+     "number": "09-07/07",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427435/show_427435-team-rocket-s-murkrow-illustration-rare-09-07-07-gem-pack-vol-7(2).webp",
+     "cm_ids": [
+      922760
+     ]
+    },
+    "427441": {
+     "name": "Team Rocket's Wobbuffet",
+     "number": "10-06/07",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427441/show_427441-team-rocket-s-wobbuffet-stamped-reverse-holo-10-06-07-gem-pack-vol-7.webp",
+     "cm_ids": [
+      922766
+     ]
+    },
+    "427442": {
+     "name": "Team Rocket's Wobbuffet",
+     "number": "10-07/07",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427442/show_427442-team-rocket-s-wobbuffet-illustration-rare-10-07-07-gem-pack-vol-7(2).webp",
+     "cm_ids": [
+      922767
+     ]
+    },
+    "427448": {
+     "name": "Swinub",
+     "number": "11-06/07",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427448/show_427448-swinub-stamped-reverse-holo-11-06-07-gem-pack-vol-7.webp",
+     "cm_ids": [
+      922773
+     ]
+    },
+    "427449": {
+     "name": "Swinub",
+     "number": "11-07/07",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427449/show_427449-swinub-illustration-rare-11-07-07-gem-pack-vol-7(2).webp",
+     "cm_ids": [
+      922774
+     ]
+    },
+    "427455": {
+     "name": "Team Rocket's Houndoom",
+     "number": "12-06/07",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427455/show_427455-team-rocket-s-houndoom-stamped-reverse-holo-12-06-07-gem-pack-vol-7.webp",
+     "cm_ids": [
+      922780
+     ]
+    },
+    "427456": {
+     "name": "Team Rocket's Houndoom",
+     "number": "12-07/07",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427456/show_427456-team-rocket-s-houndoom-illustration-rare-12-07-07-gem-pack-vol-7(2).webp",
+     "cm_ids": [
+      922781
+     ]
+    },
+    "427462": {
+     "name": "Blaziken",
+     "number": "13-06/07",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427462/show_427462-blaziken-stamped-reverse-holo-13-06-07-gem-pack-vol-7.webp",
+     "cm_ids": [
+      922787
+     ]
+    },
+    "427463": {
+     "name": "Blaziken",
+     "number": "13-07/07",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427463/show_427463-blaziken-illustration-rare-13-07-07-gem-pack-vol-7(2).webp",
+     "cm_ids": [
+      922788
+     ]
+    },
+    "427469": {
+     "name": "Clamperl",
+     "number": "14-06/07",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427469/show_427469-clamperl-stamped-reverse-holo-14-06-07-gem-pack-vol-7.webp",
+     "cm_ids": [
+      922794
+     ]
+    },
+    "427470": {
+     "name": "Clamperl",
+     "number": "14-07/07",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427470/show_427470-clamperl-illustration-rare-14-07-07-gem-pack-vol-7(2).webp",
+     "cm_ids": [
+      922795
+     ]
+    },
+    "427476": {
+     "name": "Steven's Beldum",
+     "number": "15-06/07",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427476/show_427476-steven-s-beldum-stamped-reverse-holo-15-06-07-gem-pack-vol-7.webp",
+     "cm_ids": [
+      922801
+     ]
+    },
+    "427477": {
+     "name": "Steven's Beldum",
+     "number": "15-07/07",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427477/show_427477-steven-s-beldum-illustration-rare-15-07-07-gem-pack-vol-7(2).webp",
+     "cm_ids": [
+      922802
+     ]
+    },
+    "427483": {
+     "name": "Cynthia's Roserade",
+     "number": "16-06/07",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427483/show_427483-cynthia-s-roserade-stamped-reverse-holo-16-06-07-gem-pack-vol-7.webp",
+     "cm_ids": [
+      922808
+     ]
+    },
+    "427484": {
+     "name": "Cynthia's Roserade",
+     "number": "16-07/07",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427484/show_427484-cynthia-s-roserade-illustration-rare-16-07-07-gem-pack-vol-7(2).webp",
+     "cm_ids": [
+      922809
+     ]
+    },
+    "427490": {
+     "name": "Shaymin",
+     "number": "17-06/07",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427490/show_427490-shaymin-stamped-reverse-holo-17-06-07-gem-pack-vol-7.webp",
+     "cm_ids": [
+      922815
+     ]
+    },
+    "427491": {
+     "name": "Shaymin",
+     "number": "17-07/07",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427491/show_427491-shaymin-illustration-rare-17-07-07-gem-pack-vol-7(2).webp",
+     "cm_ids": [
+      922816
+     ]
+    },
+    "427497": {
+     "name": "Crustle",
+     "number": "18-06/07",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427497/show_427497-crustle-stamped-reverse-holo-18-06-07-gem-pack-vol-7.webp",
+     "cm_ids": [
+      922822
+     ]
+    },
+    "427498": {
+     "name": "Crustle",
+     "number": "18-07/07",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427498/show_427498-crustle-illustration-rare-18-07-07-gem-pack-vol-7(2).webp",
+     "cm_ids": [
+      922823
+     ]
+    },
+    "427504": {
+     "name": "N's Zorua",
+     "number": "19-06/07",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427504/show_427504-n-s-zorua-stamped-reverse-holo-19-06-07-gem-pack-vol-7.webp",
+     "cm_ids": [
+      922829
+     ]
+    },
+    "427505": {
+     "name": "N's Zorua",
+     "number": "19-07/07",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427505/show_427505-n-s-zorua-illustration-rare-19-07-07-gem-pack-vol-7(2).webp",
+     "cm_ids": [
+      922830
+     ]
+    },
+    "427511": {
+     "name": "Lillie's Ribombee",
+     "number": "20-06/07",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427511/show_427511-lillie-s-ribombee-stamped-reverse-holo-20-06-07-gem-pack-vol-7.webp",
+     "cm_ids": [
+      922836
+     ]
+    },
+    "427512": {
+     "name": "Lillie's Ribombee",
+     "number": "20-07/07",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427512/show_427512-lillie-s-ribombee-illustration-rare-20-07-07-gem-pack-vol-7(2).webp",
+     "cm_ids": [
+      922837
+     ]
+    },
+    "427518": {
+     "name": "Lycanroc",
+     "number": "21-06/07",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427518/show_427518-lycanroc-stamped-reverse-holo-21-06-07-gem-pack-vol-7.webp",
+     "cm_ids": [
+      922843
+     ]
+    },
+    "427519": {
+     "name": "Lycanroc",
+     "number": "21-07/07",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427519/show_427519-lycanroc-illustration-rare-21-07-07-gem-pack-vol-7(2).webp",
+     "cm_ids": [
+      922844
+     ]
+    },
+    "427525": {
+     "name": "Arven's Greedent",
+     "number": "22-06/07",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427525/show_427525-arven-s-greedent-stamped-reverse-holo-22-06-07-gem-pack-vol-7.webp",
+     "cm_ids": [
+      922851
+     ]
+    },
+    "427526": {
+     "name": "Arven's Greedent",
+     "number": "22-07/07",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427526/show_427526-arven-s-greedent-illustration-rare-22-07-07-gem-pack-vol-7(2).webp",
+     "cm_ids": [
+      922852
+     ]
+    },
+    "427532": {
+     "name": "Team Rocket's Orbeetle",
+     "number": "23-06/07",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427532/show_427532-team-rocket-s-orbeetle-stamped-reverse-holo-23-06-07-gem-pack-vol-7.webp",
+     "cm_ids": [
+      922858
+     ]
+    },
+    "427533": {
+     "name": "Team Rocket's Orbeetle",
+     "number": "23-07/07",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427533/show_427533-team-rocket-s-orbeetle-illustration-rare-23-07-07-gem-pack-vol-7(2).webp",
+     "cm_ids": [
+      922859
+     ]
+    },
+    "427539": {
+     "name": "Hop's Wooloo",
+     "number": "24-06/07",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427539/show_427539-hop-s-wooloo-stamped-reverse-holo-24-06-07-gem-pack-vol-7.webp",
+     "cm_ids": [
+      922865
+     ]
+    },
+    "427540": {
+     "name": "Hop's Wooloo",
+     "number": "24-07/07",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427540/show_427540-hop-s-wooloo-illustration-rare-24-07-07-gem-pack-vol-7(2).webp",
+     "cm_ids": [
+      922866
+     ]
+    },
+    "427546": {
+     "name": "Marnie's Morpeko",
+     "number": "25-06/07",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427546/show_427546-marnie-s-morpeko-stamped-reverse-holo-25-06-07-gem-pack-vol-7.webp",
+     "cm_ids": [
+      922872
+     ]
+    },
+    "427547": {
+     "name": "Marnie's Morpeko",
+     "number": "25-07/07",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427547/show_427547-marnie-s-morpeko-illustration-rare-25-07-07-gem-pack-vol-7(2).webp",
+     "cm_ids": [
+      922873
+     ]
+    },
+    "427553": {
+     "name": "Team Rocket's Spidops",
+     "number": "26-06/07",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427553/show_427553-team-rocket-s-spidops-stamped-reverse-holo-26-06-07-gem-pack-vol-7.webp",
+     "cm_ids": [
+      922879
+     ]
+    },
+    "427554": {
+     "name": "Team Rocket's Spidops",
+     "number": "26-07/07",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427554/show_427554-team-rocket-s-spidops-illustration-rare-26-07-07-gem-pack-vol-7(2).webp",
+     "cm_ids": [
+      922880
+     ]
+    },
+    "427560": {
+     "name": "Iono's Kilowattrel",
+     "number": "27-06/07",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427560/show_427560-iono-s-kilowattrel-stamped-reverse-holo-27-06-07-gem-pack-vol-7.webp",
+     "cm_ids": [
+      922886
+     ]
+    },
+    "427561": {
+     "name": "Iono's Kilowattrel",
+     "number": "27-07/07",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427561/show_427561-iono-s-kilowattrel-illustration-rare-27-07-07-gem-pack-vol-7(2).webp",
+     "cm_ids": [
+      922887
+     ]
+    },
+    "427567": {
+     "name": "Hydrapple",
+     "number": "28-06/07",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427567/show_427567-hydrapple-stamped-reverse-holo-28-06-07-gem-pack-vol-7.webp",
+     "cm_ids": [
+      922893
+     ]
+    },
+    "427568": {
+     "name": "Hydrapple",
+     "number": "28-07/07",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427568/show_427568-hydrapple-illustration-rare-28-07-07-gem-pack-vol-7(2).webp",
+     "cm_ids": [
+      922894
+     ]
+    }
+   }
+  },
+  "4966": {
+   "name": "White Flare - Simplified Chinese",
+   "code": "csv10b",
+   "blueprints": {
+    "427190": {
+     "name": "Sewaddle",
+     "number": "087",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427190/show_427190-sewaddle-csm10-6-illustration-rare-087-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921809
+     ]
+    },
+    "427191": {
+     "name": "Swadloon",
+     "number": "088",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427191/show_427191-swadloon-csm10-6-illustration-rare-088-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921929
+     ]
+    },
+    "427192": {
+     "name": "Leavanny",
+     "number": "089",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427192/show_427192-leavanny-csm10-6-illustration-rare-089-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921810
+     ]
+    },
+    "427193": {
+     "name": "Cottonee",
+     "number": "090",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427193/show_427193-cottonee-csm10-6-illustration-rare-090-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921811
+     ]
+    },
+    "427194": {
+     "name": "Deerling",
+     "number": "091",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427194/show_427194-deerling-csm10-6-illustration-rare-091-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921812
+     ]
+    },
+    "427195": {
+     "name": "Sawsbuck",
+     "number": "092",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427195/show_427195-sawsbuck-csm10-6-illustration-rare-092-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921813
+     ]
+    },
+    "427196": {
+     "name": "Shelmet",
+     "number": "093",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427196/show_427196-shelmet-csm10-6-illustration-rare-093-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921814
+     ]
+    },
+    "427197": {
+     "name": "Accelgor",
+     "number": "094",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427197/show_427197-accelgor-csm10-6-illustration-rare-094-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921815
+     ]
+    },
+    "427198": {
+     "name": "Virizion",
+     "number": "095",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427198/show_427198-virizion-csm10-6-illustration-rare-095-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921816
+     ]
+    },
+    "427199": {
+     "name": "Tepig",
+     "number": "096",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427199/show_427199-tepig-csm10-6-illustration-rare-096-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921817
+     ]
+    },
+    "427200": {
+     "name": "Pignite",
+     "number": "097",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427200/show_427200-pignite-csm10-6-illustration-rare-097-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921818
+     ]
+    },
+    "427201": {
+     "name": "Emboar",
+     "number": "098",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427201/show_427201-emboar-csm10-6-illustration-rare-098-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921819
+     ]
+    },
+    "427202": {
+     "name": "Pansear",
+     "number": "099",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427202/show_427202-pansear-csm10-6-illustration-rare-099-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921820
+     ]
+    },
+    "427203": {
+     "name": "Simisear",
+     "number": "100",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427203/show_427203-simisear-csm10-6-illustration-rare-100-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921821
+     ]
+    },
+    "427204": {
+     "name": "Heatmor",
+     "number": "101",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427204/show_427204-heatmor-csm10-6-illustration-rare-101-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921822
+     ]
+    },
+    "427205": {
+     "name": "Oshawott",
+     "number": "102",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427205/show_427205-oshawott-csm10-6-illustration-rare-102-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921823
+     ]
+    },
+    "427206": {
+     "name": "Dewott",
+     "number": "103",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427206/show_427206-dewott-csm10-6-illustration-rare-103-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921824
+     ]
+    },
+    "427207": {
+     "name": "Samurott",
+     "number": "104",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427207/show_427207-samurott-csm10-6-illustration-rare-104-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921825
+     ]
+    },
+    "427208": {
+     "name": "Basculin",
+     "number": "105",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427208/show_427208-basculin-csm10-6-illustration-rare-105-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921826
+     ]
+    },
+    "427209": {
+     "name": "Ducklett",
+     "number": "106",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427209/show_427209-ducklett-csm10-6-illustration-rare-106-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921827
+     ]
+    },
+    "427210": {
+     "name": "Swanna",
+     "number": "107",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427210/show_427210-swanna-csm10-6-illustration-rare-107-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921828
+     ]
+    },
+    "427211": {
+     "name": "Vanillite",
+     "number": "108",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427211/show_427211-vanillite-csm10-6-illustration-rare-108-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921829
+     ]
+    },
+    "427212": {
+     "name": "Vanillish",
+     "number": "109",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427212/show_427212-vanillish-csm10-6-illustration-rare-109-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921830
+     ]
+    },
+    "427213": {
+     "name": "Vanilluxe",
+     "number": "110",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427213/show_427213-vanilluxe-csm10-6-illustration-rare-110-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921831
+     ]
+    },
+    "427214": {
+     "name": "Blitzle",
+     "number": "111",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427214/show_427214-blitzle-csm10-6-illustration-rare-111-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921832
+     ]
+    },
+    "427215": {
+     "name": "Zebstrika",
+     "number": "112",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427215/show_427215-zebstrika-csm10-6-illustration-rare-112-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921833
+     ]
+    },
+    "427216": {
+     "name": "Joltik",
+     "number": "113",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427216/show_427216-joltik-csm10-6-illustration-rare-113-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921834
+     ]
+    },
+    "427217": {
+     "name": "Galvantula",
+     "number": "114",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427217/show_427217-galvantula-csm10-6-illustration-rare-114-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921835
+     ]
+    },
+    "427218": {
+     "name": "Stunfisk",
+     "number": "115",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427218/show_427218-stunfisk-csm10-6-illustration-rare-115-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921836
+     ]
+    },
+    "427219": {
+     "name": "Woobat",
+     "number": "116",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427219/show_427219-woobat-csm10-6-illustration-rare-116-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921837
+     ]
+    },
+    "427220": {
+     "name": "Swoobat",
+     "number": "117",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427220/show_427220-swoobat-csm10-6-illustration-rare-117-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921838
+     ]
+    },
+    "427221": {
+     "name": "Sigilyph",
+     "number": "118",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427221/show_427221-sigilyph-csm10-6-illustration-rare-118-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921839
+     ]
+    },
+    "427222": {
+     "name": "Yamask",
+     "number": "119",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427222/show_427222-yamask-csm10-6-illustration-rare-119-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921840
+     ]
+    },
+    "427223": {
+     "name": "Cofagrigus",
+     "number": "120",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427223/show_427223-cofagrigus-csm10-6-illustration-rare-120-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921841
+     ]
+    },
+    "427224": {
+     "name": "Gothita",
+     "number": "121",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427224/show_427224-gothita-csm10-6-illustration-rare-121-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921842
+     ]
+    },
+    "427225": {
+     "name": "Gothorita",
+     "number": "122",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427225/show_427225-gothorita-csm10-6-illustration-rare-122-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921843
+     ]
+    },
+    "427226": {
+     "name": "Gothitelle",
+     "number": "123",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427226/show_427226-gothitelle-csm10-6-illustration-rare-123-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921930
+     ]
+    },
+    "427227": {
+     "name": "Frillish",
+     "number": "124",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427227/show_427227-frillish-csm10-6-illustration-rare-124-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921844
+     ]
+    },
+    "427228": {
+     "name": "Roggenrola",
+     "number": "125",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427228/show_427228-roggenrola-csm10-6-illustration-rare-125-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921845
+     ]
+    },
+    "427229": {
+     "name": "Boldore",
+     "number": "126",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427229/show_427229-boldore-csm10-6-illustration-rare-126-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921846
+     ]
+    },
+    "427230": {
+     "name": "Gigalith",
+     "number": "127",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427230/show_427230-gigalith-csm10-6-illustration-rare-127-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921847
+     ]
+    },
+    "427231": {
+     "name": "Sawk",
+     "number": "128",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427231/show_427231-sawk-csm10-6-illustration-rare-128-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921848
+     ]
+    },
+    "427232": {
+     "name": "Archen",
+     "number": "129",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427232/show_427232-archen-csm10-6-illustration-rare-129-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921849
+     ]
+    },
+    "427233": {
+     "name": "Archeops",
+     "number": "130",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427233/show_427233-archeops-csm10-6-illustration-rare-130-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921850
+     ]
+    },
+    "427234": {
+     "name": "Mienfoo",
+     "number": "131",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427234/show_427234-mienfoo-csm10-6-illustration-rare-131-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921851
+     ]
+    },
+    "427235": {
+     "name": "Mienshao",
+     "number": "132",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427235/show_427235-mienshao-csm10-6-illustration-rare-132-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921853
+     ]
+    },
+    "427236": {
+     "name": "Terrakion",
+     "number": "133",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427236/show_427236-terrakion-csm10-6-illustration-rare-133-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921854
+     ]
+    },
+    "427237": {
+     "name": "Purrloin",
+     "number": "134",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427237/show_427237-purrloin-csm10-6-illustration-rare-134-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921855
+     ]
+    },
+    "427238": {
+     "name": "Liepard",
+     "number": "135",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427238/show_427238-liepard-csm10-6-illustration-rare-135-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921856
+     ]
+    },
+    "427239": {
+     "name": "Scraggy",
+     "number": "136",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427239/show_427239-scraggy-csm10-6-illustration-rare-136-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921857
+     ]
+    },
+    "427240": {
+     "name": "Scrafty",
+     "number": "137",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427240/show_427240-scrafty-csm10-6-illustration-rare-137-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921859
+     ]
+    },
+    "427241": {
+     "name": "Trubbish",
+     "number": "138",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427241/show_427241-trubbish-csm10-6-illustration-rare-138-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921861
+     ]
+    },
+    "427242": {
+     "name": "Garbodor",
+     "number": "139",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427242/show_427242-garbodor-csm10-6-illustration-rare-139-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921870
+     ]
+    },
+    "427243": {
+     "name": "Zorua",
+     "number": "140",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427243/show_427243-zorua-csm10-6-illustration-rare-140-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921874
+     ]
+    },
+    "427244": {
+     "name": "Zoroark",
+     "number": "141",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427244/show_427244-zoroark-csm10-6-illustration-rare-141-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921876
+     ]
+    },
+    "427245": {
+     "name": "Deino",
+     "number": "142",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427245/show_427245-deino-csm10-6-illustration-rare-142-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921883
+     ]
+    },
+    "427246": {
+     "name": "Zweilous",
+     "number": "143",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427246/show_427246-zweilous-csm10-6-illustration-rare-143-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921885
+     ]
+    },
+    "427247": {
+     "name": "Ferroseed",
+     "number": "144",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427247/show_427247-ferroseed-csm10-6-illustration-rare-144-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921888
+     ]
+    },
+    "427248": {
+     "name": "Ferrothorn",
+     "number": "145",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427248/show_427248-ferrothorn-csm10-6-illustration-rare-145-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921891
+     ]
+    },
+    "427249": {
+     "name": "Klink",
+     "number": "146",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427249/show_427249-klink-csm10-6-illustration-rare-146-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921894
+     ]
+    },
+    "427250": {
+     "name": "Klang",
+     "number": "147",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427250/show_427250-klang-csm10-6-illustration-rare-147-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921898
+     ]
+    },
+    "427251": {
+     "name": "Klinklang",
+     "number": "148",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427251/show_427251-klinklang-csm10-6-illustration-rare-148-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921899
+     ]
+    },
+    "427252": {
+     "name": "Durant",
+     "number": "149",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427252/show_427252-durant-csm10-6-illustration-rare-149-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921900
+     ]
+    },
+    "427253": {
+     "name": "Druddigon",
+     "number": "150",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427253/show_427253-druddigon-csm10-6-illustration-rare-150-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921901
+     ]
+    },
+    "427254": {
+     "name": "Patrat",
+     "number": "151",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427254/show_427254-patrat-csm10-6-illustration-rare-151-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921902
+     ]
+    },
+    "427255": {
+     "name": "Watchog",
+     "number": "152",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427255/show_427255-watchog-csm10-6-illustration-rare-152-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921903
+     ]
+    },
+    "427256": {
+     "name": "Lillipup",
+     "number": "153",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427256/show_427256-lillipup-csm10-6-illustration-rare-153-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921904
+     ]
+    },
+    "427257": {
+     "name": "Herdier",
+     "number": "154",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427257/show_427257-herdier-csm10-6-illustration-rare-154-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921905
+     ]
+    },
+    "427258": {
+     "name": "Stoutland",
+     "number": "155",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427258/show_427258-stoutland-csm10-6-illustration-rare-155-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921906
+     ]
+    },
+    "427259": {
+     "name": "Rufflet",
+     "number": "156",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427259/show_427259-rufflet-csm10-6-illustration-rare-156-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921907
+     ]
+    },
+    "427260": {
+     "name": "Braviary",
+     "number": "157",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427260/show_427260-braviary-csm10-6-illustration-rare-157-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921908
+     ]
+    },
+    "427261": {
+     "name": "Tornadus",
+     "number": "158",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427261/show_427261-tornadus-csm10-6-illustration-rare-158-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921909
+     ]
+    },
+    "427262": {
+     "name": "Whimsicott ex",
+     "number": "159",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427262/show_427262-whimsicott-ex-csm10-6-ultra-rare-159-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921910
+     ]
+    },
+    "427263": {
+     "name": "Reshiram ex",
+     "number": "160",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427263/show_427263-reshiram-ex-csm10-6-ultra-rare-160-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921911
+     ]
+    },
+    "427264": {
+     "name": "Keldeo ex",
+     "number": "161",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427264/show_427264-keldeo-ex-csm10-6-ultra-rare-161-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921912
+     ]
+    },
+    "427265": {
+     "name": "Jellicent ex",
+     "number": "162",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427265/show_427265-jellicent-ex-csm10-6-ultra-rare-162-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921913
+     ]
+    },
+    "427266": {
+     "name": "Hydreigon ex",
+     "number": "163",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427266/show_427266-hydreigon-ex-csm10-6-ultra-rare-163-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921914
+     ]
+    },
+    "427267": {
+     "name": "Bouffalant ex",
+     "number": "164",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427267/show_427267-bouffalant-ex-csm10-6-ultra-rare-164-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921915
+     ]
+    },
+    "427268": {
+     "name": "Harlequin",
+     "number": "165",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427268/show_427268-harlequin-csm10-6-ultra-rare-165-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921919
+     ]
+    },
+    "427269": {
+     "name": "Hilda",
+     "number": "166",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427269/show_427269-hilda-csm10-6-ultra-rare-166-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921920
+     ]
+    },
+    "427270": {
+     "name": "Whimsicott ex",
+     "number": "167",
+     "rarity": "Special Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427270/show_427270-whimsicott-ex-csm10-6-special-illustration-rare-167-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921921
+     ]
+    },
+    "427271": {
+     "name": "Reshiram ex",
+     "number": "168",
+     "rarity": "Special Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427271/show_427271-reshiram-ex-csm10-6-special-illustration-rare-168-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921922
+     ]
+    },
+    "427272": {
+     "name": "Keldeo ex",
+     "number": "169",
+     "rarity": "Special Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427272/show_427272-keldeo-ex-csm10-6-special-illustration-rare-169-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921923
+     ]
+    },
+    "427273": {
+     "name": "Jellicent ex",
+     "number": "170",
+     "rarity": "Special Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427273/show_427273-jellicent-ex-csm10-6-special-illustration-rare-170-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921924
+     ]
+    },
+    "427274": {
+     "name": "Hydreigon ex",
+     "number": "171",
+     "rarity": "Special Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427274/show_427274-hydreigon-ex-csm10-6-special-illustration-rare-171-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921925
+     ]
+    },
+    "427275": {
+     "name": "Bouffalant ex",
+     "number": "172",
+     "rarity": "Special Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427275/show_427275-bouffalant-ex-csm10-6-special-illustration-rare-172-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921926
+     ]
+    },
+    "427276": {
+     "name": "Hilda",
+     "number": "173",
+     "rarity": "Special Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427276/show_427276-hilda-csm10-6-special-illustration-rare-173-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921927
+     ]
+    },
+    "427277": {
+     "name": "Reshiram ex",
+     "number": "174",
+     "rarity": "Secret Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427277/show_427277-reshiram-ex-csm10-6-secret-rare-174-086-white-flare-simplified-chinese.png",
+     "cm_ids": [
+      921928
+     ]
+    }
+   }
+  },
+  "4967": {
+   "name": "Black Bolt - Simplified Chinese",
+   "code": "cs105",
+   "blueprints": {
+    "426906": {
+     "name": "Serperior ex",
+     "number": "003",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/426906/show_426906-serperior-ex-csm10-5-ultra-rare-003-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922015
+     ]
+    },
+    "426934": {
+     "name": "Kyurem ex",
+     "number": "031",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/426934/show_426934-kyurem-ex-csm10-5-ultra-rare-031-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922043
+     ]
+    },
+    "426940": {
+     "name": "Zekrom ex",
+     "number": "037",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/426940/show_426940-zekrom-ex-csm10-5-ultra-rare-037-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922049
+     ]
+    },
+    "426950": {
+     "name": "Meloetta ex",
+     "number": "047",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/426950/show_426950-meloetta-ex-csm10-5-ultra-rare-047-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922088
+     ]
+    },
+    "426972": {
+     "name": "Genesect ex",
+     "number": "069",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/426972/show_426972-genesect-ex-csm10-5-ultra-rare-069-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922148
+     ]
+    },
+    "426990": {
+     "name": "Snivy",
+     "number": "087",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/426990/show_426990-snivy-csm10-5-illustration-rare-087-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922182
+     ]
+    },
+    "426991": {
+     "name": "Servine",
+     "number": "088",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/426991/show_426991-servine-csm10-5-illustration-rare-088-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922183
+     ]
+    },
+    "426992": {
+     "name": "Pansage",
+     "number": "089",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/426992/show_426992-pansage-csm10-5-illustration-rare-089-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922184
+     ]
+    },
+    "426993": {
+     "name": "Simisage",
+     "number": "090",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/426993/show_426993-simisage-csm10-5-illustration-rare-090-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922186
+     ]
+    },
+    "426994": {
+     "name": "Petilil",
+     "number": "091",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/426994/show_426994-petilil-csm10-5-illustration-rare-091-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922187
+     ]
+    },
+    "426995": {
+     "name": "Lilligant",
+     "number": "092",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/426995/show_426995-lilligant-csm10-5-illustration-rare-092-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922189
+     ]
+    },
+    "426996": {
+     "name": "Maractus",
+     "number": "093",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/426996/show_426996-maractus-csm10-5-illustration-rare-093-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922190
+     ]
+    },
+    "426997": {
+     "name": "Karrablast",
+     "number": "094",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/426997/show_426997-karrablast-csm10-5-illustration-rare-094-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922193
+     ]
+    },
+    "426998": {
+     "name": "Foongus",
+     "number": "095",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/426998/show_426998-foongus-csm10-5-illustration-rare-095-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922194
+     ]
+    },
+    "426999": {
+     "name": "Amoonguss",
+     "number": "096",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/426999/show_426999-amoonguss-csm10-5-illustration-rare-096-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922195
+     ]
+    },
+    "427000": {
+     "name": "Victini",
+     "number": "097",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427000/show_427000-victini-csm10-5-illustration-rare-097-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922196
+     ]
+    },
+    "427001": {
+     "name": "Darumaka",
+     "number": "098",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427001/show_427001-darumaka-csm10-5-illustration-rare-098-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922197
+     ]
+    },
+    "427002": {
+     "name": "Darmanitan",
+     "number": "099",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427002/show_427002-darmanitan-csm10-5-illustration-rare-099-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922198
+     ]
+    },
+    "427003": {
+     "name": "Litwick",
+     "number": "100",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427003/show_427003-litwick-csm10-5-illustration-rare-100-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922199
+     ]
+    },
+    "427004": {
+     "name": "Lampent",
+     "number": "101",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427004/show_427004-lampent-csm10-5-illustration-rare-101-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922200
+     ]
+    },
+    "427005": {
+     "name": "Chandelure",
+     "number": "102",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427005/show_427005-chandelure-csm10-5-illustration-rare-102-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922201
+     ]
+    },
+    "427006": {
+     "name": "Larvesta",
+     "number": "103",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427006/show_427006-larvesta-csm10-5-illustration-rare-103-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922202
+     ]
+    },
+    "427007": {
+     "name": "Volcarona",
+     "number": "104",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427007/show_427007-volcarona-csm10-5-illustration-rare-104-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922203
+     ]
+    },
+    "427008": {
+     "name": "Panpour",
+     "number": "105",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427008/show_427008-panpour-csm10-5-illustration-rare-105-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922204
+     ]
+    },
+    "427009": {
+     "name": "Simipour",
+     "number": "106",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427009/show_427009-simipour-csm10-5-illustration-rare-106-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922205
+     ]
+    },
+    "427010": {
+     "name": "Tympole",
+     "number": "107",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427010/show_427010-tympole-csm10-5-illustration-rare-107-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922206
+     ]
+    },
+    "427011": {
+     "name": "Palpitoad",
+     "number": "108",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427011/show_427011-palpitoad-csm10-5-illustration-rare-108-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922207
+     ]
+    },
+    "427012": {
+     "name": "Seismitoad",
+     "number": "109",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427012/show_427012-seismitoad-csm10-5-illustration-rare-109-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922208
+     ]
+    },
+    "427013": {
+     "name": "Tirtouga",
+     "number": "110",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427013/show_427013-tirtouga-csm10-5-illustration-rare-110-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922209
+     ]
+    },
+    "427014": {
+     "name": "Carracosta",
+     "number": "111",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427014/show_427014-carracosta-csm10-5-illustration-rare-111-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922210
+     ]
+    },
+    "427015": {
+     "name": "Alomomola",
+     "number": "112",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427015/show_427015-alomomola-csm10-5-illustration-rare-112-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922211
+     ]
+    },
+    "427016": {
+     "name": "Cubchoo",
+     "number": "113",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427016/show_427016-cubchoo-csm10-5-illustration-rare-113-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922212
+     ]
+    },
+    "427017": {
+     "name": "Beartic",
+     "number": "114",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427017/show_427017-beartic-csm10-5-illustration-rare-114-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922213
+     ]
+    },
+    "427018": {
+     "name": "Cryogonal",
+     "number": "115",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427018/show_427018-cryogonal-csm10-5-illustration-rare-115-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922214
+     ]
+    },
+    "427019": {
+     "name": "Emolga",
+     "number": "116",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427019/show_427019-emolga-csm10-5-illustration-rare-116-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922215
+     ]
+    },
+    "427020": {
+     "name": "Tympole",
+     "number": "117",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427020/show_427020-tympole-csm10-5-illustration-rare-117-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922216
+     ]
+    },
+    "427021": {
+     "name": "Eelektrik",
+     "number": "118",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427021/show_427021-eelektrik-csm10-5-illustration-rare-118-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922217
+     ]
+    },
+    "427022": {
+     "name": "Eelektross",
+     "number": "119",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427022/show_427022-eelektross-csm10-5-illustration-rare-119-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922218
+     ]
+    },
+    "427023": {
+     "name": "Tornadus",
+     "number": "120",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427023/show_427023-tornadus-csm10-5-illustration-rare-120-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922219
+     ]
+    },
+    "427024": {
+     "name": "Munna",
+     "number": "121",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427024/show_427024-munna-csm10-5-illustration-rare-121-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922220
+     ]
+    },
+    "427025": {
+     "name": "Musharna",
+     "number": "122",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427025/show_427025-musharna-csm10-5-illustration-rare-122-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922221
+     ]
+    },
+    "427026": {
+     "name": "Solosis",
+     "number": "123",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427026/show_427026-solosis-csm10-5-illustration-rare-123-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922222
+     ]
+    },
+    "427027": {
+     "name": "Duosion",
+     "number": "124",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427027/show_427027-duosion-csm10-5-illustration-rare-124-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922223
+     ]
+    },
+    "427028": {
+     "name": "Reuniclus",
+     "number": "125",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427028/show_427028-reuniclus-csm10-5-illustration-rare-125-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922224
+     ]
+    },
+    "427029": {
+     "name": "Elgyem",
+     "number": "126",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427029/show_427029-elgyem-csm10-5-illustration-rare-126-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922225
+     ]
+    },
+    "427030": {
+     "name": "Beheeyem",
+     "number": "127",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427030/show_427030-beheeyem-csm10-5-illustration-rare-127-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922226
+     ]
+    },
+    "427031": {
+     "name": "Golett",
+     "number": "128",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427031/show_427031-golett-csm10-5-illustration-rare-128-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922227
+     ]
+    },
+    "427032": {
+     "name": "Golurk",
+     "number": "129",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427032/show_427032-golurk-csm10-5-illustration-rare-129-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922228
+     ]
+    },
+    "427033": {
+     "name": "Drilbur",
+     "number": "130",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427033/show_427033-drilbur-csm10-5-illustration-rare-130-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922229
+     ]
+    },
+    "427034": {
+     "name": "Timburr",
+     "number": "131",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427034/show_427034-timburr-csm10-5-illustration-rare-131-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922230
+     ]
+    },
+    "427035": {
+     "name": "Gurdurr",
+     "number": "132",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427035/show_427035-gurdurr-csm10-5-illustration-rare-132-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922231
+     ]
+    },
+    "427036": {
+     "name": "Conkeldurr",
+     "number": "133",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427036/show_427036-conkeldurr-csm10-5-illustration-rare-133-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922232
+     ]
+    },
+    "427037": {
+     "name": "Throh",
+     "number": "134",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427037/show_427037-throh-csm10-5-illustration-rare-134-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922233
+     ]
+    },
+    "427038": {
+     "name": "Dwebble",
+     "number": "135",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427038/show_427038-dwebble-csm10-5-illustration-rare-135-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922234
+     ]
+    },
+    "427039": {
+     "name": "Crustle",
+     "number": "136",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427039/show_427039-crustle-csm10-5-illustration-rare-136-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922235
+     ]
+    },
+    "427040": {
+     "name": "Landorus",
+     "number": "137",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427040/show_427040-landorus-csm10-5-illustration-rare-137-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922236
+     ]
+    },
+    "427041": {
+     "name": "Venipede",
+     "number": "138",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427041/show_427041-venipede-csm10-5-illustration-rare-138-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922256
+     ]
+    },
+    "427042": {
+     "name": "Whirlipede",
+     "number": "139",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427042/show_427042-whirlipede-csm10-5-illustration-rare-139-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922257
+     ]
+    },
+    "427043": {
+     "name": "Scolipede",
+     "number": "140",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427043/show_427043-scolipede-csm10-5-illustration-rare-140-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922258
+     ]
+    },
+    "427044": {
+     "name": "Sandile",
+     "number": "141",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427044/show_427044-sandile-csm10-5-illustration-rare-141-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922259
+     ]
+    },
+    "427045": {
+     "name": "Krokorok",
+     "number": "142",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427045/show_427045-krokorok-csm10-5-illustration-rare-142-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922260
+     ]
+    },
+    "427046": {
+     "name": "Krookodile",
+     "number": "143",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427046/show_427046-krookodile-csm10-5-illustration-rare-143-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922261
+     ]
+    },
+    "427047": {
+     "name": "Vullaby",
+     "number": "144",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427047/show_427047-vullaby-csm10-5-illustration-rare-144-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922262
+     ]
+    },
+    "427048": {
+     "name": "Mandibuzz",
+     "number": "145",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427048/show_427048-mandibuzz-csm10-5-illustration-rare-145-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922263
+     ]
+    },
+    "427049": {
+     "name": "Escavalier",
+     "number": "146",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427049/show_427049-escavalier-csm10-5-illustration-rare-146-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922266
+     ]
+    },
+    "427050": {
+     "name": "Pawniard",
+     "number": "147",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427050/show_427050-pawniard-csm10-5-illustration-rare-147-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922267
+     ]
+    },
+    "427051": {
+     "name": "Bisharp",
+     "number": "148",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427051/show_427051-bisharp-csm10-5-illustration-rare-148-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922268
+     ]
+    },
+    "427052": {
+     "name": "Cobalion",
+     "number": "149",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427052/show_427052-cobalion-csm10-5-illustration-rare-149-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922269
+     ]
+    },
+    "427053": {
+     "name": "Axew",
+     "number": "150",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427053/show_427053-axew-csm10-5-illustration-rare-150-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922270
+     ]
+    },
+    "427054": {
+     "name": "Fraxure",
+     "number": "151",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427054/show_427054-fraxure-csm10-5-illustration-rare-151-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922271
+     ]
+    },
+    "427055": {
+     "name": "Haxorus",
+     "number": "152",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427055/show_427055-haxorus-csm10-5-illustration-rare-152-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922272
+     ]
+    },
+    "427056": {
+     "name": "Pidove",
+     "number": "153",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427056/show_427056-pidove-csm10-5-illustration-rare-153-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922273
+     ]
+    },
+    "427057": {
+     "name": "Tranquill",
+     "number": "154",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427057/show_427057-tranquill-csm10-5-illustration-rare-154-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922274
+     ]
+    },
+    "427058": {
+     "name": "Unfezant",
+     "number": "155",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427058/show_427058-unfezant-csm10-5-illustration-rare-155-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922275
+     ]
+    },
+    "427059": {
+     "name": "Audino",
+     "number": "156",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427059/show_427059-audino-csm10-5-illustration-rare-156-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922276
+     ]
+    },
+    "427060": {
+     "name": "Minccino",
+     "number": "157",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427060/show_427060-minccino-csm10-5-illustration-rare-157-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922277
+     ]
+    },
+    "427061": {
+     "name": "Cinccino",
+     "number": "158",
+     "rarity": "Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427061/show_427061-cinccino-csm10-5-illustration-rare-158-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922278
+     ]
+    },
+    "427062": {
+     "name": "Serperior ex",
+     "number": "159",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427062/show_427062-serperior-ex-csm10-5-ultra-rare-159-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922279
+     ]
+    },
+    "427063": {
+     "name": "Kyurem ex",
+     "number": "160",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427063/show_427063-kyurem-ex-csm10-5-ultra-rare-160-086-black-bolt-simplified-chinese(2).png",
+     "cm_ids": [
+      922281
+     ]
+    },
+    "427064": {
+     "name": "Zekrom ex",
+     "number": "161",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427064/show_427064-zekrom-ex-csm10-5-ultra-rare-161-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922282
+     ]
+    },
+    "427065": {
+     "name": "Meloetta ex",
+     "number": "162",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427065/show_427065-meloetta-ex-csm10-5-ultra-rare-162-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922283
+     ]
+    },
+    "427066": {
+     "name": "Excadrill ex",
+     "number": "163",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427066/show_427066-excadrill-ex-csm10-5-ultra-rare-163-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922284
+     ]
+    },
+    "427067": {
+     "name": "Genesect ex",
+     "number": "164",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427067/show_427067-genesect-ex-csm10-5-ultra-rare-164-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922285
+     ]
+    },
+    "427068": {
+     "name": "N's Plan",
+     "number": "165",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427068/show_427068-n-s-plan-csm10-5-ultra-rare-165-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922286
+     ]
+    },
+    "427069": {
+     "name": "Fennel",
+     "number": "166",
+     "rarity": "Ultra Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427069/show_427069-fennel-csm10-5-ultra-rare-166-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922287
+     ]
+    },
+    "427070": {
+     "name": "Serperior ex",
+     "number": "167",
+     "rarity": "Special Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427070/show_427070-serperior-ex-csm10-5-special-illustration-rare-167-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922288
+     ]
+    },
+    "427071": {
+     "name": "Kyurem ex",
+     "number": "168",
+     "rarity": "Special Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427071/show_427071-kyurem-ex-csm10-5-special-illustration-rare-168-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922289
+     ]
+    },
+    "427072": {
+     "name": "Zekrom ex",
+     "number": "169",
+     "rarity": "Special Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427072/show_427072-zekrom-ex-csm10-5-special-illustration-rare-169-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922290
+     ]
+    },
+    "427073": {
+     "name": "Meloetta ex",
+     "number": "170",
+     "rarity": "Special Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427073/show_427073-meloetta-ex-csm10-5-special-illustration-rare-170-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922291
+     ]
+    },
+    "427074": {
+     "name": "Excadrill ex",
+     "number": "171",
+     "rarity": "Special Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427074/show_427074-excadrill-ex-csm10-5-special-illustration-rare-171-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922293
+     ]
+    },
+    "427075": {
+     "name": "Genesect ex",
+     "number": "172",
+     "rarity": "Special Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427075/show_427075-genesect-ex-csm10-5-special-illustration-rare-172-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922294
+     ]
+    },
+    "427076": {
+     "name": "N's Plan",
+     "number": "173",
+     "rarity": "Special Illustration Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427076/show_427076-n-s-plan-csm10-5-special-illustration-rare-173-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922295
+     ]
+    },
+    "427077": {
+     "name": "Zekrom ex",
+     "number": "174",
+     "rarity": "Secret Rare",
+     "image": "https://www.cardtrader.com/uploads/blueprints/image/427077/show_427077-zekrom-ex-csm10-5-gold-secret-rare-174-086-black-bolt-simplified-chinese.png",
+     "cm_ids": [
+      922296
+     ]
     }
    }
   }
