@@ -217,6 +217,19 @@ txt = monitor.build_daily_summary({"expansions": {}}, {}, {}, scfg, st["near"], 
 assert txt.count("•") == 1 and "Quasi occasioni" in txt and "72,00 €" in txt and "+3,50 €" in txt, txt
 assert "Quasi occasioni" not in monitor.build_daily_summary({"expansions": {}}, {}, {}, scfg, [], sett)
 print(txt)
+# riepilogo pieno (10 salite, 10 discese, 10 quasi occasioni con nomi lunghi): sta nel limite di Telegram
+_lname = "Carta dal nome molto lungo ex Special Illustration Rare"
+_idx = {"expansions": {"1": {"name": "Scarlet & Violet—Espansione dal nome lungo", "blueprints": {
+    str(i): {"name": f"{_lname} {i}", "rarity": "Special Illustration Rare"} for i in range(20)}}}}
+from datetime import timedelta  # noqa: E402
+_d0, _d7 = state.today(), (state.now() - timedelta(days=7)).date().isoformat()
+_hist = {str(i): {_d7: 1000, _d0: (2000 if i < 10 else 500)} for i in range(20)}
+_near = [dict(st["near"][0], name=f"{_lname} {i}", url=f"https://www.cardtrader.com/en/cards/{900000 + i}",
+              profit=3 + i / 10) for i in range(10)]
+_full = monitor._summary_text(_idx, _hist, {}, scfg, _near, sett)
+_fit = monitor.build_daily_summary(_idx, _hist, {}, scfg, _near, sett)
+assert len(_full) > 4096 and len(_fit) <= monitor.SUMMARY_MAX_CHARS and "Quasi occasioni" in _fit, (len(_full), len(_fit))
+assert monitor.build_daily_summary({"expansions": {}}, {}, {}, scfg, st["near"], sett) == txt
 print("QUASI OCCASIONI OK")
 
 # --- Cardtrader che risponde solo errori: il giro risulta fallito -------------
