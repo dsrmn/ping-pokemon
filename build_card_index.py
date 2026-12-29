@@ -103,6 +103,28 @@ def index_is_current(config) -> bool:
             and idx.get("fingerprint") == rarities_fingerprint(config))
 
 
+def load_previous_index():
+    """Espansioni dell'indice attuale ({id: dati}), per riusarle se Cardtrader
+    non risponde su un set durante la ricostruzione. {} se non c'è."""
+    try:
+        with open(INDEX_FILE, encoding="utf-8") as f:
+            idx = json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError, OSError):
+        return {}
+    exps = idx.get("expansions") if isinstance(idx, dict) else None
+    return exps if isinstance(exps, dict) else {}
+
+
+def reuse_previous(prev_exp, allowed):
+    """Le carte di un'espansione prese dall'indice precedente, solo per le
+    rarità ancora monitorate. None se non ne resta nessuna."""
+    if not isinstance(prev_exp, dict) or not isinstance(prev_exp.get("blueprints"), dict):
+        return None
+    kept = {bp_id: bp for bp_id, bp in prev_exp["blueprints"].items()
+            if isinstance(bp, dict) and normalize(bp.get("rarity") or "") in allowed}
+    return (prev_exp | {"blueprints": kept}) if kept else None
+
+
 def main():
     with open(CONFIG_FILE, encoding="utf-8") as f:
         config = json.load(f)
@@ -124,9 +146,11 @@ def main():
     expansions = client.get_expansions(game_id)
     print(f"  -> {len(expansions)} espansioni Pokémon")
 
+    previous = load_previous_index()
     out = {}
     seen = Counter()
     total = 0
+    failed = reused = 0
     for i, exp in enumerate(expansions, 1):
         exp_id = exp["id"]
         exp_name = exp.get("name", str(exp_id))
@@ -135,7 +159,18 @@ def main():
         try:
             blueprints = client.get_blueprints_for_expansion(exp_id)
         except Exception as e:
-            print(f"  ! Errore sul set '{exp_name}', salto: {e}")
+            failed += 1
+            old = reuse_previous(previous.get(str(exp_id)), allowed)
+            if old is None:
+                print(f"  ! Errore sul set '{exp_name}', salto: {e}")
+                continue
+            # Cardtrader non risponde per questo set: teniamo le carte
+            # dell'indice precedente invece di perderle fino alla prossima ricostruzione
+            print(f"  ! Errore sul set '{exp_name}', tengo le {len(old['blueprints'])} carte "
+                  f"dell'indice precedente: {e}")
+            reused += 1
+            out[str(exp_id)] = old
+            total += len(old["blueprints"])
             continue
 
         kept = {}
@@ -165,6 +200,8 @@ def main():
 
     print("\n=== RISULTATO ===")
     print(f"Carte da monitorare: {total} in {len(out)} espansioni")
+    if failed:
+        print(f"Espansioni con errore Cardtrader: {failed} (riprese dall'indice precedente: {reused})")
     with_img = sum(1 for e in out.values() for b in e["blueprints"].values() if b.get("image"))
     print(f"Con immagine: {with_img}/{total}")
     print("\nRarità trovate su Cardtrader (✓ = monitorata):")

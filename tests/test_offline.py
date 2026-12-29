@@ -80,6 +80,23 @@ assert list(idx["expansions"]) == ["100"], idx["expansions"].keys()           # 
 assert set(idx["expansions"]["100"]["blueprints"]) == {"1", "2", "3", "9"}     # niente Common né box
 assert build_card_index.index_is_current(cfg)
 assert json.load(open("rarities_seen.json"))["Common"] == {"cards": 1, "monitored": False}
+# set in errore durante la ricostruzione: si tengono le carte dell'indice precedente
+_orig_bp = FakeCT.get_blueprints_for_expansion
+def _bp_100_down(self, eid):
+    if eid == 100:
+        raise RuntimeError("503 Service Unavailable")
+    return _orig_bp(self, eid)
+FakeCT.get_blueprints_for_expansion = _bp_100_down
+_prev = json.load(open("cards_index.json"))
+_prev["expansions"]["100"]["blueprints"]["99"] = {"name": "Pidgey", "rarity": "Common"}   # rarità non più monitorata
+json.dump(_prev, open("cards_index.json", "w"))
+build_card_index.main()
+_idx = json.load(open("cards_index.json"))
+assert set(_idx["expansions"]["100"]["blueprints"]) == {"1", "2", "3", "9"}, _idx["expansions"]["100"]["blueprints"].keys()
+FakeCT.get_blueprints_for_expansion = _orig_bp
+build_card_index.main()
+assert json.load(open("cards_index.json"))["expansions"].keys() == idx["expansions"].keys()
+print("INDICE CON SET IN ERRORE OK")
 
 # --- prezzi Cardmarket da TCGdex finto --------------------------------------
 import update_cardmarket_prices as ucp  # noqa: E402
