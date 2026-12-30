@@ -38,6 +38,14 @@
     "ace rare",
     "rare ace"
   ],
+  "extra_cards": {
+    "enabled": true,
+    "min_price_eur": 1,
+    "excluded_rarities": [
+      "fixed",
+      "oversized"
+    ]
+  },
   "excluded_cards": [],
   "price_history": {
     "keep_days": 40

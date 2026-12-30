@@ -3,9 +3,14 @@ Esegue UNA scansione dei prezzi Cardtrader delle carte Pokémon Double Rare o
 superiore (cards_index.json) e notifica su Telegram le occasioni.
 Pensato per essere lanciato da GitHub Actions ogni 15-20 minuti.
 
+CARTE: quelle di cards_index.json (Double Rare o superiore) più quelle di
+cards_index_extra.json (tutte le altre rarità di un certo valore).
+
 PREZZO DI RIVENDITA: prezzo minimo ("From") della carta su Cardmarket
 (deal_criteria.sell_price = "low", oppure "trend"), scaricato una volta al
-giorno da update_cardmarket_prices.py (cardmarket_prices.json); per le
+giorno da listino.py (listino_prices.json); se il minimo supera il trend si usa
+il trend, perché le copie rimaste sono a prezzo gonfiato. Senza listino si usano
+i prezzi TCGdex di update_cardmarket_prices.py (cardmarket_prices.json). Per le
 reverse holo il prezzo delle reverse. Le carte senza prezzo Cardmarket
 vengono saltate.
 
@@ -44,7 +49,9 @@ from state import (CONFIG_FILE, HISTORY_FILE, SENT_ALERTS_FILE, BOT_STATE_FILE,
 from telegram_bot import Telegram
 
 INDEX_FILE = "cards_index.json"
+EXTRA_INDEX_FILE = "cards_index_extra.json"
 PRICES_FILE = "cardmarket_prices.json"
+LISTINO_FILE = "listino_prices.json"
 PRICES_MAX_AGE_HOURS = 48
 INDEX_VERSION = 2
 
@@ -54,6 +61,7 @@ CONDITION_SHORT = {"Mint": "M", "Near Mint": "NM", "Slightly Played": "SP",
 LANG_LABEL = {"en": "🇬🇧 Inglese", "jp": "🇯🇵 Giapponese"}
 LANG_ALIASES = {"ja": "jp", "jap": "jp", "japanese": "jp", "english": "en"}
 MAX_LISTINGS_PER_MESSAGE = 5
+HISTORY_MIN_EUR = 2  # sotto questo trend niente storico: al riepilogo serale non serve
 SELL_LABEL = ["low"]  # impostato da main() per i messaggi
 SUSPICIOUS_DISCOUNT = 80  # oltre questo sconto il riferimento è probabilmente falsato
 
@@ -222,6 +230,7 @@ def deals_for_group(bp_id, bp, exp, reverse, eligible, settings, sent_alerts, cm
             "price": price,
             "ref": round(ref, 2),
             "trend": cm.get("trend_rev" if reverse else "trend"),
+            "capped": bool(cm.get("capped_rev" if reverse else "capped")),
             "discount": round((1 - price / ref) * 100),
             "profit": round(net - price, 2),
             "margin": round((net - price) / price * 100),
@@ -245,6 +254,27 @@ def deals_for_group(bp_id, bp, exp, reverse, eligible, settings, sent_alerts, cm
     return found
 
 
+def too_old(prices_file, max_days=4):
+    try:
+        return now() - datetime.fromisoformat(prices_file["updated"]) > timedelta(days=max_days)
+    except (KeyError, ValueError, TypeError):
+        return True
+
+
+def merge_extra(index, extra):
+    """Aggiunge all'indice le carte di cards_index_extra.json."""
+    if not isinstance(extra, dict) or extra.get("version") != INDEX_VERSION:
+        return 0
+    n = 0
+    for exp_id, exp in extra["expansions"].items():
+        target = index["expansions"].setdefault(exp_id, {**exp, "blueprints": {}})
+        for bp_id, bp in exp["blueprints"].items():
+            if bp_id not in target["blueprints"]:
+                target["blueprints"][bp_id] = bp
+                n += 1
+    return n
+
+
 def check_expansion(exp, products_by_bp, settings, sent_alerts, history, prices, stats):
     """Ritorna {nome carta: [occasioni]} per una espansione e aggiorna lo storico."""
     found = {}
@@ -256,7 +286,7 @@ def check_expansion(exp, products_by_bp, settings, sent_alerts, history, prices,
         if not cm:
             stats["no_cm"] += 1
             continue
-        if cm.get("trend"):
+        if (cm.get("trend") or 0) >= HISTORY_MIN_EUR:
             series = history.setdefault(bp_id, {})
             series.setdefault(d, int(round(cm["trend"] * 100)))
         groups = {}
@@ -321,7 +351,7 @@ def format_message(card_name, deals):
     for d in deals[:MAX_LISTINGS_PER_MESSAGE]:
         edition = " · ".join(html.escape(str(x)) for x in (d["expansion"], d["number"], d["rarity"]) if x)
         lines += ["", f"💰 Compri a <b>{eur(d['price'])}</b> · rivendi a {eur(d['ref'])}"
-                      f" ({'trend' if SELL_LABEL[0] == 'trend' else 'minimo'} Cardmarket)",
+                      f" ({'trend' if SELL_LABEL[0] == 'trend' or d.get('capped') else 'minimo'} Cardmarket)",
                   f"💵 Guadagno netto: <b>+{eur(d['profit'])}</b> (+{d['margin']}%), già tolti commissione e costi"]
         if d.get("trend"):
             lines.append(f"📈 Trend Cardmarket: {eur(d['trend'])}")
@@ -429,7 +459,12 @@ def main():
     if not isinstance(index, dict) or index.get("version") != INDEX_VERSION:
         sys.exit("cards_index.json mancante o nel formato vecchio: esegui build_card_index.py")
 
-    prices_file = load_json(PRICES_FILE, None)
+    n_extra = merge_extra(index, load_json(EXTRA_INDEX_FILE, None))
+
+    prices_file = load_json(LISTINO_FILE, None)
+    if not isinstance(prices_file, dict) or not prices_file.get("cards") or too_old(prices_file):
+        print("Listino Cardmarket mancante o troppo vecchio: uso i prezzi TCGdex.")
+        prices_file = load_json(PRICES_FILE, None)
     if not isinstance(prices_file, dict) or not prices_file.get("cards"):
         sys.exit("cardmarket_prices.json mancante: esegui update_cardmarket_prices.py")
     prices = prices_file["cards"]
@@ -467,10 +502,11 @@ def main():
 
     SELL_LABEL[0] = settings["sell_price"]
     client = CardTraderClient(ct_token)
-    expansions = index["expansions"]
+    # le espansioni senza nemmeno un prezzo (es. set cinesi) non si scaricano
+    expansions = {k: e for k, e in index["expansions"].items() if any(b in prices for b in e["blueprints"])}
     n_bp = sum(len(e["blueprints"]) for e in expansions.values())
     start = time.time()
-    print(f"[{now().strftime('%Y-%m-%d %H:%M:%S')}] Scansione di {n_bp} carte in {len(expansions)} espansioni"
+    print(f"[{now().strftime('%Y-%m-%d %H:%M:%S')}] Scansione di {n_bp} carte ({n_extra} di altre rarità) in {len(expansions)} espansioni"
           f" · guadagno minimo {settings['min_profit']} € e {settings['min_pct']}%"
           f" · rivendita al {settings['sell_price']} Cardmarket · min {settings['min_reference']} €"
           f" · solo CT Zero: {settings['ct_zero_only']}{' · IN PAUSA' if bot_state['paused'] else ''}")
