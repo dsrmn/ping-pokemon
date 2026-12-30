@@ -128,12 +128,6 @@ def main():
     client = CardTraderClient(token)
     allowed = {normalize(r) for r in config["allowed_rarities"]}
 
-    print("Recupero l'ID del gioco Pokémon...")
-    game_id = client.get_pokemon_game_id()
-    print(f"  -> game_id = {game_id}")
-    expansions = client.get_expansions(game_id)
-    print(f"  -> {len(expansions)} espansioni Pokémon")
-
     extra_cfg = config.get("extra_cards") or {}
     extra_excluded = {normalize(r) for r in extra_cfg.get("excluded_rarities", [])}
     guide = None
@@ -143,6 +137,12 @@ def main():
         print(f"  ! Listino Cardmarket non scaricato, carte in più non aggiornate: {e}")
     extra_out = {}
     extra_total = 0
+
+    print("Recupero l'ID del gioco Pokémon...")
+    game_id = client.get_pokemon_game_id()
+    print(f"  -> game_id = {game_id}")
+    expansions = client.get_expansions(game_id)
+    print(f"  -> {len(expansions)} espansioni Pokémon")
 
     out = {}
     seen = Counter()
