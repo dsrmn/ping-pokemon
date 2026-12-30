@@ -6,6 +6,11 @@ espansione. Non serve una lista di carte: entra tutto ciò che ha la rarità giu
 Il raggruppamento per espansione serve a monitor.py, che così scarica le
 inserzioni di un'intera espansione con UNA richiesta.
 
+Le altre rarità (comuni, rare, promo, ...) finiscono in cards_index_extra.json
+se valgono almeno extra_cards.min_price_eur sul listino Cardmarket, escluse
+extra_cards.excluded_rarities. Sono in un file a parte perché cards_index.json
+lo legge anche ping-ebay-lotti.
+
 Salva anche rarities_seen.json: tutte le rarità trovate su Cardtrader con
 il numero di carte, per capire che nome usare se ne vuoi aggiungere una.
 
@@ -25,6 +30,7 @@ import sys
 from collections import Counter
 from datetime import datetime, timezone
 
+import listino
 from cardtrader_api import CardTraderClient
 
 CONFIG_FILE = "config.json"
@@ -90,6 +96,10 @@ def find_cardmarket_ids(bp):
 
 def rarities_fingerprint(config) -> str:
     rar = sorted(normalize(r) for r in config["allowed_rarities"])
+    extra = config.get("extra_cards") or {}
+    if extra.get("enabled"):
+        rar.append(["extra", extra.get("min_price_eur", 1),
+                    sorted(normalize(r) for r in extra.get("excluded_rarities", []))])
     return hashlib.sha1(json.dumps(rar).encode()).hexdigest()[:12]
 
 
@@ -124,6 +134,16 @@ def main():
     expansions = client.get_expansions(game_id)
     print(f"  -> {len(expansions)} espansioni Pokémon")
 
+    extra_cfg = config.get("extra_cards") or {}
+    extra_excluded = {normalize(r) for r in extra_cfg.get("excluded_rarities", [])}
+    guide = None
+    try:
+        guide = listino.download_guide()
+    except Exception as e:
+        print(f"  ! Listino Cardmarket non scaricato, carte in più non aggiornate: {e}")
+    extra_out = {}
+    extra_total = 0
+
     out = {}
     seen = Counter()
     total = 0
@@ -139,6 +159,7 @@ def main():
             continue
 
         kept = {}
+        extra_kept = {}
         for bp in blueprints:
             if not isinstance(bp, dict) or "id" not in bp:
                 continue
@@ -146,15 +167,30 @@ def main():
             if not rarity:
                 continue  # prodotti sigillati, accessori, ecc.
             seen[rarity] += 1
-            if normalize(rarity) not in allowed:
+            high = normalize(rarity) in allowed
+            if not high and (not guide or not extra_cfg.get("enabled") or normalize(rarity) in extra_excluded
+                             or listino.is_chinese(exp)):
                 continue
-            kept[str(bp["id"])] = {
+            card = {
                 "name": bp.get("name"),
                 "number": find_prop(bp, "collector_number", "card_number"),
                 "rarity": rarity,
                 "image": find_image(bp),
                 "cm_ids": find_cardmarket_ids(bp),
             }
+            if high:
+                kept[str(bp["id"])] = card
+                continue
+            price = listino.card_price(card, guide)
+            if price and max(price.get("low", 0), price.get("low_rev", 0)) >= extra_cfg.get("min_price_eur", 1):
+                extra_kept[str(bp["id"])] = card
+        if extra_kept:
+            extra_out[str(exp_id)] = {
+                "name": exp_name,
+                "code": (exp.get("code") or "").lower(),
+                "blueprints": extra_kept,
+            }
+            extra_total += len(extra_kept)
         if kept:
             out[str(exp_id)] = {
                 "name": exp_name,
@@ -188,6 +224,12 @@ def main():
         json.dump({r: {"cards": n, "monitored": normalize(r) in allowed} for r, n in seen.most_common()},
                   f, indent=1, ensure_ascii=False)
     print(f"\nSalvato in {INDEX_FILE} e {RARITIES_FILE}")
+    if guide:
+        extra_index = {"version": INDEX_VERSION, "expansions": extra_out}
+        with open(listino.EXTRA_INDEX_FILE, "w", encoding="utf-8") as f:
+            json.dump(extra_index, f, indent=1, ensure_ascii=False)
+        print(f"Carte in più (altre rarità): {extra_total}, salvate in {listino.EXTRA_INDEX_FILE}")
+        listino.write_prices(guide, {"expansions": out}, extra_index)
 
 
 if __name__ == "__main__":
