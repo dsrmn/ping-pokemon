@@ -445,4 +445,26 @@ assert "Swinub" in msgs[1] and "rivendi a 13,00 € (trend Cardmarket)" in msgs[
 listino.main()
 assert not monitor.too_old(json.load(open("listino_prices.json"))) and monitor.too_old({"updated": "2026-01-01T00:00:00+00:00"})
 print("LISTINO E ALTRE RARITÀ OK")
+
+# set in errore durante la ricostruzione: anche le carte in più restano
+_ex_prev = json.load(open("cards_index_extra.json"))
+_ex_prev["expansions"]["300"]["blueprints"]["2"] = {"name": "Pidgey", "rarity": "Common", "cm_ids": [12]}  # 0,02 €
+_ex_prev["expansions"]["300"]["blueprints"]["4"] = {"name": "Blastoise", "rarity": "Fixed", "cm_ids": [14]}  # esclusa
+_ex_prev["expansions"]["302"] = {"name": "Solo carte in più", "code": "sx",
+                                 "blueprints": {"7": {"name": "Eevee", "rarity": "Common", "cm_ids": [13]}}}
+json.dump(_ex_prev, open("cards_index_extra.json", "w"))
+class CT3(CT2):
+    def get_expansions(self, gid):
+        return super().get_expansions(gid) + [{"id": 302, "name": "Solo carte in più", "code": "sx"}]
+    def get_blueprints_for_expansion(self, eid):
+        raise RuntimeError("503 Service Unavailable")
+build_card_index.CardTraderClient = CT3
+build_card_index.main()
+ex = json.load(open("cards_index_extra.json"))["expansions"]
+assert set(ex) == {"300", "302"}, ex.keys()
+assert set(ex["300"]["blueprints"]) == {"3", "5"}, ex["300"]["blueprints"].keys()      # no Pidgey, no Fixed
+assert set(json.load(open("cards_index.json"))["expansions"]["300"]["blueprints"]) == {"1"}
+assert {"1", "3", "5", "7"} <= set(json.load(open("listino_prices.json"))["cards"])
+build_card_index.CardTraderClient = CT2
+print("CARTE IN PIÙ CON SET IN ERRORE OK")
 print("TUTTI I TEST OK")

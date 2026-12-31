@@ -113,11 +113,11 @@ def index_is_current(config) -> bool:
             and idx.get("fingerprint") == rarities_fingerprint(config))
 
 
-def load_previous_index():
+def load_previous_index(path=INDEX_FILE):
     """Espansioni dell'indice attuale ({id: dati}), per riusarle se Cardtrader
     non risponde su un set durante la ricostruzione. {} se non c'è."""
     try:
-        with open(INDEX_FILE, encoding="utf-8") as f:
+        with open(path, encoding="utf-8") as f:
             idx = json.load(f)
     except (FileNotFoundError, json.JSONDecodeError, OSError):
         return {}
@@ -132,6 +132,25 @@ def reuse_previous(prev_exp, allowed):
         return None
     kept = {bp_id: bp for bp_id, bp in prev_exp["blueprints"].items()
             if isinstance(bp, dict) and normalize(bp.get("rarity") or "") in allowed}
+    return (prev_exp | {"blueprints": kept}) if kept else None
+
+
+def reuse_previous_extra(prev_exp, allowed, excluded, guide, min_price):
+    """Come reuse_previous, per le carte in più (cards_index_extra.json): solo
+    le rarità non monitorate e non escluse che valgono ancora almeno
+    min_price sul listino di oggi. None se non ne resta nessuna."""
+    if not isinstance(prev_exp, dict) or not isinstance(prev_exp.get("blueprints"), dict):
+        return None
+    kept = {}
+    for bp_id, bp in prev_exp["blueprints"].items():
+        if not isinstance(bp, dict):
+            continue
+        rarity = normalize(bp.get("rarity") or "")
+        if not rarity or rarity in allowed or rarity in excluded:
+            continue
+        price = listino.card_price(bp, guide)
+        if price and max(price.get("low", 0), price.get("low_rev", 0)) >= min_price:
+            kept[bp_id] = bp
     return (prev_exp | {"blueprints": kept}) if kept else None
 
 
@@ -167,6 +186,8 @@ def main():
     print(f"  -> {len(expansions)} espansioni Pokémon")
 
     previous = load_previous_index()
+    use_extra = bool(guide) and bool(extra_cfg.get("enabled"))
+    previous_extra = load_previous_index(listino.EXTRA_INDEX_FILE) if use_extra else {}
     out = {}
     seen = Counter()
     total = 0
@@ -181,16 +202,27 @@ def main():
         except Exception as e:
             failed += 1
             old = reuse_previous(previous.get(str(exp_id)), allowed)
-            if old is None:
+            old_extra = None
+            if use_extra and not listino.is_chinese(exp):
+                old_extra = reuse_previous_extra(previous_extra.get(str(exp_id)), allowed, extra_excluded,
+                                                 guide, extra_cfg.get("min_price_eur", 1))
+            if old is None and old_extra is None:
                 print(f"  ! Errore sul set '{exp_name}', salto: {e}")
                 continue
             # Cardtrader non risponde per questo set: teniamo le carte
-            # dell'indice precedente invece di perderle fino alla prossima ricostruzione
-            print(f"  ! Errore sul set '{exp_name}', tengo le {len(old['blueprints'])} carte "
-                  f"dell'indice precedente: {e}")
+            # dell'indice precedente invece di perderle fino alla prossima
+            # ricostruzione (anche quelle in più, di cards_index_extra.json)
+            n_old = len(old["blueprints"]) if old else 0
+            n_old_extra = len(old_extra["blueprints"]) if old_extra else 0
+            print(f"  ! Errore sul set '{exp_name}', tengo le {n_old} carte "
+                  f"(+{n_old_extra} in più) dell'indice precedente: {e}")
             reused += 1
-            out[str(exp_id)] = old
-            total += len(old["blueprints"])
+            if old:
+                out[str(exp_id)] = old
+                total += n_old
+            if old_extra:
+                extra_out[str(exp_id)] = old_extra
+                extra_total += n_old_extra
             continue
 
         kept = {}
