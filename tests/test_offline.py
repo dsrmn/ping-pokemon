@@ -3,7 +3,7 @@ Uso: python tests/test_offline.py"""
 import json, os, shutil, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-import build_card_index, monitor, telegram_bot, state  # noqa: E402
+import build_card_index, listino, monitor, telegram_bot, state  # noqa: E402
 
 
 def prod(pid, bp, eur, lang="en", country="DE", cond="Near Mint", hub=True, **extra):
@@ -73,8 +73,12 @@ monitor.Telegram = FakeTG
 monitor.time.sleep = lambda s: None
 os.environ.update({"CARDTRADER_TOKEN": "x", "TELEGRAM_BOT_TOKEN": "t", "TELEGRAM_CHAT_ID": "42"})
 
+def _listino_giu():
+    raise ValueError("listino finto non disponibile")
+listino.download_guide = _listino_giu        # i primi test usano i prezzi TCGdex
 sys.argv = ["build_card_index.py"]
 build_card_index.main()
+assert not os.path.exists("cards_index_extra.json")
 idx = json.load(open("cards_index.json"))
 assert list(idx["expansions"]) == ["100"], idx["expansions"].keys()           # Base Set: nessuna rarità alta
 assert set(idx["expansions"]["100"]["blueprints"]) == {"1", "2", "3", "9"}     # niente Common né box
@@ -396,4 +400,49 @@ assert telegram_bot.retry_after(Risp(429, None, {"Retry-After": "7"})) == 7
 assert telegram_bot.retry_after(Risp(429, {"parameters": {"retry_after": 999}})) == 30
 assert telegram_bot.retry_after(Risp(429, None)) == 5
 print("TELEGRAM 429 OK")
+# --- listino Cardmarket e carte di altre rarità --------------------------------
+assert listino.convert({"low": 400, "trend": 10}) == {"low": 10, "trend": 10, "capped": True}   # minimo gonfiato
+assert listino.convert({"low": 8, "trend": 10, "low-holo": 3, "avg30-holo": 4}) == {
+    "low": 8, "trend": 10, "low_rev": 3, "trend_rev": 4}
+assert listino.convert({"low": 500, "trend": None}) is None                                    # mai venduta
+assert listino.card_price({"cm_ids": [1, 2]}, {1: {"low": 1}, 2: {"low": 2}}) is None            # ambigua
+assert listino.is_chinese({"name": "CSV8: Brilliant Fantasy", "code": "csv8"})
+assert listino.is_chinese({"name": "Gem Pack Vol.7", "code": "cbb7c"})
+assert not listino.is_chinese({"name": "Celestial Storm", "code": "ces"})
+os.chdir(tempfile.mkdtemp())
+c = json.load(open(os.path.join(ROOT, "config.json")))
+c["daily_summary"]["hour"] = 24
+json.dump(c, open("config.json", "w"))
+BPS = [("1", "Charizard ex", "Ultra Rare", 11), ("2", "Pidgey", "Common", 12), ("3", "Snorlax", "Holo Rare", 13),
+       ("4", "Blastoise", "Fixed", 14), ("5", "Swinub", "Common", 15)]
+class CT2(FakeCT):
+    def get_expansions(self, gid):
+        return [{"id": 300, "name": "Jungle", "code": "ju"}, {"id": 301, "name": "CSV1: Eternal Birth", "code": "csv1"}]
+    def get_blueprints_for_expansion(self, eid):
+        off = 0 if eid == 300 else 100
+        return [{"id": int(i) + off, "name": n, "card_market_ids": [m], "fixed_properties": {"pokemon_rarity": r}}
+                for i, n, r, m in BPS]
+    def get_marketplace_products_by_expansion(self, eid, language=None):
+        assert eid == 300, "i set cinesi non si scaricano"
+        return {3: [prod(1, 3, 10), prod(2, 3, 30), prod(3, 3, 31), prod(4, 3, 32)],
+                5: [prod(5, 5, 6), prod(6, 5, 30), prod(7, 5, 31)]}
+GUIDE = {11: {"low": 50, "trend": 60}, 12: {"low": .02, "trend": .1}, 13: {"low": 20, "trend": 25},
+         14: {"low": 400, "trend": 450}, 15: listino.convert({"low": 115, "trend": 13})}
+listino.download_guide = lambda: GUIDE
+build_card_index.CardTraderClient = monitor.CardTraderClient = CT2
+assert not build_card_index.index_is_current(c)
+build_card_index.main()
+assert build_card_index.index_is_current(c)
+assert set(json.load(open("cards_index.json"))["expansions"]["300"]["blueprints"]) == {"1"}     # resta com'era
+ex = json.load(open("cards_index_extra.json"))["expansions"]
+assert list(ex) == ["300"] and set(ex["300"]["blueprints"]) == {"3", "5"}, ex     # no Pidgey (0,02 €), no Fixed, no cinesi
+assert set(json.load(open("listino_prices.json"))["cards"]) == {"1", "3", "5"}
+FakeTG.sent = []
+monitor.main()
+msgs = [m for m in FakeTG.sent if m.startswith("⚡")]
+assert len(msgs) == 2 and "Snorlax" in msgs[0] and "+8,50 €" in msgs[0] and "(minimo Cardmarket)" in msgs[0], msgs
+assert "Swinub" in msgs[1] and "rivendi a 13,00 € (trend Cardmarket)" in msgs[1], msgs            # non 115 €
+listino.main()
+assert not monitor.too_old(json.load(open("listino_prices.json"))) and monitor.too_old({"updated": "2026-01-01T00:00:00+00:00"})
+print("LISTINO E ALTRE RARITÀ OK")
 print("TUTTI I TEST OK")

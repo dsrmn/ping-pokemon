@@ -1,7 +1,6 @@
 # ping-pokemon
 
-Bot che cerca occasioni di prezzo su carte **Pokémon** di rarità **Double Rare
-o superiore** su **Cardtrader** (inglese e giapponese) e le manda su Telegram.
+Bot che cerca occasioni di prezzo su carte **Pokémon** di tutte le rarità su **Cardtrader** (inglese e giapponese) e le manda su Telegram.
 Gira da solo su GitHub Actions. Fratello di `ping-carte` (Yu-Gi-Oh!).
 
 ## Come funziona
@@ -10,9 +9,15 @@ Gira da solo su GitHub Actions. Fratello di `ping-carte` (Yu-Gi-Oh!).
    Cardtrader e tiene le carte con una rarità in `allowed_rarities`
    (`cards_index.json`). Non serve una lista di carte: i set nuovi entrano da
    soli, perché l'indice si rifà ogni lunedì. In `rarities_seen.json` trovi
-   tutte le rarità che Cardtrader usa, con ✓ quelle monitorate.
+   tutte le rarità che Cardtrader usa. Le altre rarità (comuni, rare, holo,
+   promo, vintage…) stanno in `cards_index_extra.json` se valgono almeno
+   `extra_cards.min_price_eur` (1 €), esclusi i mazzi precostruiti e le carte
+   giganti (`extra_cards.excluded_rarities`). Per tornare solo alle rarità
+   alte: `extra_cards.enabled: false`.
 2. **Prezzi Cardmarket** – ogni mattina il workflow "Update Cardmarket
-   prices" scarica da TCGdex i prezzi Cardmarket delle carte dell'indice.
+   prices" scarica il listino ufficiale Cardmarket (`listino.py` →
+   `listino_prices.json`). I prezzi TCGdex (`cardmarket_prices.json`) restano
+   come riserva e per `ping-ebay-lotti`.
 3. **Monitor** – `monitor.py` scarica le inserzioni un'espansione alla volta,
    calcola il prezzo di riferimento e manda un messaggio per carta, prima
    quelle con lo sconto più alto (max `notifications.max_messages_per_run`
@@ -21,12 +26,10 @@ Gira da solo su GitHub Actions. Fratello di `ping-carte` (Yu-Gi-Oh!).
 ## Quando è un'occasione
 
 **Prezzo di riferimento**: il **prezzo minimo di Cardmarket** ("From") della
-carta, scaricato ogni mattina da `update_cardmarket_prices.py` tramite
-[TCGdex](https://tcgdex.dev) (gratis, senza chiave) e salvato in
-`cardmarket_prices.json`. Per le reverse holo si usa il minimo delle reverse.
-Vale anche per le giapponesi, quando TCGdex ha il prezzo; le carte senza
-prezzo Cardmarket vengono saltate (elenco dei set non abbinati in
-`cardmarket_unmatched.json`). Il prezzo Cardmarket è unico per tutte le
+carta, dal listino ufficiale. Se il minimo è più alto del trend si usa il
+trend: vuol dire che sono rimaste in vendita solo copie a prezzo gonfiato. Per
+le reverse holo si usano i prezzi delle reverse. Vale anche per le giapponesi;
+le carte senza prezzo o senza vendite recenti vengono saltate. Il prezzo Cardmarket è unico per tutte le
 lingue e condizioni.
 
 **Occasione**: inserzione Cardtrader che, rivenduta su Cardmarket al prezzo

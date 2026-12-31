@@ -28,6 +28,10 @@ jobs:
       - name: Installa dipendenze
         run: pip install -r requirements.txt
 
+      - name: Scarica il listino ufficiale Cardmarket (prezzi usati dal monitor)
+        continue-on-error: true
+        run: python listino.py
+
       - name: Scarica i prezzi Cardmarket da TCGdex
         run: python update_cardmarket_prices.py
 
@@ -35,7 +39,7 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          for f in cardmarket_prices.json cardmarket_unmatched.json; do if [ -f "$f" ]; then git add "$f"; fi; done
+          for f in cardmarket_prices.json cardmarket_unmatched.json listino_prices.json; do if [ -f "$f" ]; then git add "$f"; fi; done
           if ! git diff --staged --quiet; then
             git commit -m "Aggiorna prezzi Cardmarket"
             pushed=0
