@@ -207,7 +207,12 @@ found = monitor.deals_for_group("7", bp7, exp7, False, items, sett, {"7:501": {"
 assert found == [] and st["closest"][0][-1] == "2026-11-22", st      # già mandata: niente doppione
 st["closest"] = []
 found = monitor.deals_for_group("7", bp7, exp7, False, items, sett, {}, {"low": 80}, st)
-assert len(found) == 1 and st["closest"][0][-1] is None, (found, st)
+assert len(found) == 1 and st["closest"][0][-1] is None and st["closest"][0][-2] is False, (found, st)
+# prezzo Cardmarket incoerente (tutte le copie sotto la soglia): nel log è segnata come saltata
+st["closest"] = []
+cheap = [(20.0, prod(511, 7, 20), True), (21.0, prod(512, 7, 21), True), (22.0, prod(513, 7, 22), True)]
+found = monitor.deals_for_group("7", bp7, exp7, False, cheap, sett, {}, {"low": 80}, st)
+assert found == [] and st["suspect_ref"] == 1 and st["closest"][0][-2] is True and st["closest"][0][0] > 5, st
 print("LOG PIÙ VICINE OK")
 
 # --- quasi occasioni nel riepilogo serale -------------------------------------
