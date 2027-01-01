@@ -203,8 +203,9 @@ def deals_for_group(bp_id, bp, exp, reverse, eligible, settings, sent_alerts, cm
     if cands:
         x, p = min(cands, key=lambda c: c[0])
         already = sent_alerts.get(f"{bp_id}:{p.get('id')}")
+        # penultimo campo: scartata perché il prezzo Cardmarket è incoerente
         stats["closest"].append((round(net - x, 2), round((net - x) / x * 100), bp.get("name"),
-                                 exp["name"], x, ref, get_language(p) or "?",
+                                 exp["name"], x, ref, get_language(p) or "?", False,
                                  (already or {}).get("d") or ("?" if already else None)))
     # sotto questo prezzo (ma sopra max_price) è una quasi occasione
     near_price = net - settings["near_min_profit"]
@@ -216,6 +217,9 @@ def deals_for_group(bp_id, bp, exp, reverse, eligible, settings, sent_alerts, cm
             # quasi tutte le inserzioni sarebbero "occasioni": il prezzo
             # Cardmarket è di un'altra carta o è sballato -> nessun avviso
             stats["suspect_ref"] += 1
+            if cands:
+                # nel log "più vicine" non deve sembrare un'occasione persa
+                stats["closest"][-1] = stats["closest"][-1][:7] + (True,) + stats["closest"][-1][8:]
             return found
         if median_ct <= near_price:
             # stesso controllo per le quasi occasioni
@@ -425,7 +429,26 @@ def near_deals_section(near, cfg, settings):
     return lines
 
 
+# Telegram rifiuta i messaggi oltre 4096 caratteri: il riepilogo resta sotto
+# (contando anche i tag HTML, quindi con margine)
+SUMMARY_MAX_CHARS = 4000
+
+
 def build_daily_summary(index, history, sent_alerts, cfg, near=None, settings=None):
+    """Come _summary_text, ma se il messaggio è troppo lungo per Telegram
+    accorcia le liste (salite, discese, quasi occasioni) una riga alla volta.
+    Prima un riepilogo troppo lungo veniva rifiutato e riprovato a vuoto a
+    ogni giro fino a mezzanotte."""
+    short_cfg = dict(cfg)
+    short_cfg["max_lines"] = cfg.get("max_lines", 10)
+    text = _summary_text(index, history, sent_alerts, short_cfg, near, settings)
+    while len(text) > SUMMARY_MAX_CHARS and short_cfg["max_lines"] > 1:
+        short_cfg["max_lines"] -= 1
+        text = _summary_text(index, history, sent_alerts, short_cfg, near, settings)
+    return text
+
+
+def _summary_text(index, history, sent_alerts, cfg, near=None, settings=None):
     """Carte salite/scese di più rispetto a 7 giorni fa + occasioni del giorno
     + quasi occasioni ancora in vendita."""
     d = today()
@@ -691,10 +714,12 @@ def scan(expansions, client, settings, sent_alerts, history, prices, notifier, s
 
     closest = sorted(stats["closest"], key=lambda c: -c[0])[:15]
     print("Le 15 carte più vicine a un'occasione (guadagno netto comprando la copia CT Zero più economica):")
-    for g, m, name, exp_name, price, ref, lang, notified in closest:
+    for g, m, name, exp_name, price, ref, lang, suspect, notified in closest:
         # "già segnalata": la stessa inserzione è già stata mandata e torna solo
         # se scende di almeno renotify_if_cheaper_pct%
         seen = f" · già segnalata il {notified}" if notified else ""
+        if suspect:
+            seen += " · saltata: prezzo Cardmarket incoerente (quasi tutte le copie costano meno)"
         print(f"  {g:+.2f} € ({m:+d}%)  {name} · {exp_name} · {lang} · compri a {price:.2f} €, "
               f"rivendi a {ref:.2f} €{seen}")
     for soglia in (0, 1, 2, 3, 5):

@@ -84,6 +84,23 @@ assert list(idx["expansions"]) == ["100"], idx["expansions"].keys()           # 
 assert set(idx["expansions"]["100"]["blueprints"]) == {"1", "2", "3", "9"}     # niente Common né box
 assert build_card_index.index_is_current(cfg)
 assert json.load(open("rarities_seen.json"))["Common"] == {"cards": 1, "monitored": False}
+# set in errore durante la ricostruzione: si tengono le carte dell'indice precedente
+_orig_bp = FakeCT.get_blueprints_for_expansion
+def _bp_100_down(self, eid):
+    if eid == 100:
+        raise RuntimeError("503 Service Unavailable")
+    return _orig_bp(self, eid)
+FakeCT.get_blueprints_for_expansion = _bp_100_down
+_prev = json.load(open("cards_index.json"))
+_prev["expansions"]["100"]["blueprints"]["99"] = {"name": "Pidgey", "rarity": "Common"}   # rarità non più monitorata
+json.dump(_prev, open("cards_index.json", "w"))
+build_card_index.main()
+_idx = json.load(open("cards_index.json"))
+assert set(_idx["expansions"]["100"]["blueprints"]) == {"1", "2", "3", "9"}, _idx["expansions"]["100"]["blueprints"].keys()
+FakeCT.get_blueprints_for_expansion = _orig_bp
+build_card_index.main()
+assert json.load(open("cards_index.json"))["expansions"].keys() == idx["expansions"].keys()
+print("INDICE CON SET IN ERRORE OK")
 
 # --- prezzi Cardmarket da TCGdex finto --------------------------------------
 import update_cardmarket_prices as ucp  # noqa: E402
@@ -190,7 +207,12 @@ found = monitor.deals_for_group("7", bp7, exp7, False, items, sett, {"7:501": {"
 assert found == [] and st["closest"][0][-1] == "2026-11-22", st      # già mandata: niente doppione
 st["closest"] = []
 found = monitor.deals_for_group("7", bp7, exp7, False, items, sett, {}, {"low": 80}, st)
-assert len(found) == 1 and st["closest"][0][-1] is None, (found, st)
+assert len(found) == 1 and st["closest"][0][-1] is None and st["closest"][0][-2] is False, (found, st)
+# prezzo Cardmarket incoerente (tutte le copie sotto la soglia): nel log è segnata come saltata
+st["closest"] = []
+cheap = [(20.0, prod(511, 7, 20), True), (21.0, prod(512, 7, 21), True), (22.0, prod(513, 7, 22), True)]
+found = monitor.deals_for_group("7", bp7, exp7, False, cheap, sett, {}, {"low": 80}, st)
+assert found == [] and st["suspect_ref"] == 1 and st["closest"][0][-2] is True and st["closest"][0][0] > 5, st
 print("LOG PIÙ VICINE OK")
 
 # --- quasi occasioni nel riepilogo serale -------------------------------------
@@ -221,6 +243,19 @@ txt = monitor.build_daily_summary({"expansions": {}}, {}, {}, scfg, st["near"], 
 assert txt.count("•") == 1 and "Quasi occasioni" in txt and "72,00 €" in txt and "+3,50 €" in txt, txt
 assert "Quasi occasioni" not in monitor.build_daily_summary({"expansions": {}}, {}, {}, scfg, [], sett)
 print(txt)
+# riepilogo pieno (10 salite, 10 discese, 10 quasi occasioni con nomi lunghi): sta nel limite di Telegram
+_lname = "Carta dal nome molto lungo ex Special Illustration Rare"
+_idx = {"expansions": {"1": {"name": "Scarlet & Violet—Espansione dal nome lungo", "blueprints": {
+    str(i): {"name": f"{_lname} {i}", "rarity": "Special Illustration Rare"} for i in range(20)}}}}
+from datetime import timedelta  # noqa: E402
+_d0, _d7 = state.today(), (state.now() - timedelta(days=7)).date().isoformat()
+_hist = {str(i): {_d7: 1000, _d0: (2000 if i < 10 else 500)} for i in range(20)}
+_near = [dict(st["near"][0], name=f"{_lname} {i}", url=f"https://www.cardtrader.com/en/cards/{900000 + i}",
+              profit=3 + i / 10) for i in range(10)]
+_full = monitor._summary_text(_idx, _hist, {}, scfg, _near, sett)
+_fit = monitor.build_daily_summary(_idx, _hist, {}, scfg, _near, sett)
+assert len(_full) > 4096 and len(_fit) <= monitor.SUMMARY_MAX_CHARS and "Quasi occasioni" in _fit, (len(_full), len(_fit))
+assert monitor.build_daily_summary({"expansions": {}}, {}, {}, scfg, st["near"], sett) == txt
 print("QUASI OCCASIONI OK")
 
 # --- Cardtrader che risponde solo errori: il giro risulta fallito -------------
@@ -517,4 +552,26 @@ assert "Swinub" in msgs[1] and "rivendi a 13,00 € (trend Cardmarket)" in msgs[
 listino.main()
 assert not monitor.too_old(json.load(open("listino_prices.json"))) and monitor.too_old({"updated": "2026-01-01T00:00:00+00:00"})
 print("LISTINO E ALTRE RARITÀ OK")
+
+# set in errore durante la ricostruzione: anche le carte in più restano
+_ex_prev = json.load(open("cards_index_extra.json"))
+_ex_prev["expansions"]["300"]["blueprints"]["2"] = {"name": "Pidgey", "rarity": "Common", "cm_ids": [12]}  # 0,02 €
+_ex_prev["expansions"]["300"]["blueprints"]["4"] = {"name": "Blastoise", "rarity": "Fixed", "cm_ids": [14]}  # esclusa
+_ex_prev["expansions"]["302"] = {"name": "Solo carte in più", "code": "sx",
+                                 "blueprints": {"7": {"name": "Eevee", "rarity": "Common", "cm_ids": [13]}}}
+json.dump(_ex_prev, open("cards_index_extra.json", "w"))
+class CT3(CT2):
+    def get_expansions(self, gid):
+        return super().get_expansions(gid) + [{"id": 302, "name": "Solo carte in più", "code": "sx"}]
+    def get_blueprints_for_expansion(self, eid):
+        raise RuntimeError("503 Service Unavailable")
+build_card_index.CardTraderClient = CT3
+build_card_index.main()
+ex = json.load(open("cards_index_extra.json"))["expansions"]
+assert set(ex) == {"300", "302"}, ex.keys()
+assert set(ex["300"]["blueprints"]) == {"3", "5"}, ex["300"]["blueprints"].keys()      # no Pidgey, no Fixed
+assert set(json.load(open("cards_index.json"))["expansions"]["300"]["blueprints"]) == {"1"}
+assert {"1", "3", "5", "7"} <= set(json.load(open("listino_prices.json"))["cards"])
+build_card_index.CardTraderClient = CT2
+print("CARTE IN PIÙ CON SET IN ERRORE OK")
 print("TUTTI I TEST OK")
