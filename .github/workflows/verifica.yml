@@ -5,8 +5,6 @@ name: Verifica quotidiana
 # mattina la verifica di Claude.
 on:
   workflow_dispatch:
-  push:
-    branches: [accortezze-yugioh]   # PROVA, da togliere
 
 permissions:
   contents: write
