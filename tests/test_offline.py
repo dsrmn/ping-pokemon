@@ -250,28 +250,130 @@ assert monitor.is_graded_or_altered(prod(1, 1, 5, graded=True))
 assert not monitor.is_graded_or_altered(prod(1, 1, 5, signed=False, altered=False))
 print("ALTERATE E FIRMATE ESCLUSE OK")
 
-# --- più di 5 occasioni sulla stessa carta: segnate solo le 5 mostrate -------
+# --- più di 5 occasioni sulla stessa carta: più messaggi nello stesso giro -----
 cmf = json.load(open("cardmarket_prices.json")); cmf["cards"]["1"]["low"] = 90
 json.dump(cmf, open("cardmarket_prices.json", "w"))
 for i in range(8):
     MARKET[100][1].append(prod(800 + i, 1, 95))            # inserzioni normali: mediana alta
 for i in range(6):
     MARKET[100][1].append(prod(601 + i, 1, 31 + i))         # 6 nuove + la n. 99 a 30 € = 7 occasioni
+prima = open("sent_alerts.json").read()
 FakeTG.sent = []
 monitor.main()
 msgs = [m for m in FakeTG.sent if m.startswith("⚡") and "Charizard ex" in m]
-assert len(msgs) == 1 and "7 occasioni" in msgs[0] and "altre 2" in msgs[0], FakeTG.sent
+assert len(msgs) == 2 and "5 occasioni" in msgs[0] and "2 occasioni" in msgs[1], FakeTG.sent
 sent = json.load(open("sent_alerts.json"))
-nuove = {k for k in sent if k in {"1:99"} | {f"1:{601 + i}" for i in range(6)}}
-assert nuove == {"1:99", "1:601", "1:602", "1:603", "1:604"}, nuove   # le 5 più convenienti
+tutte = {"1:99"} | {f"1:{601 + i}" for i in range(6)}
+assert tutte <= set(sent), set(sent)
 FakeTG.sent = []
-monitor.main()                                                         # le altre 2 al giro dopo
-msgs = [m for m in FakeTG.sent if m.startswith("⚡") and "Charizard ex" in m]
-assert len(msgs) == 1 and "2 occasioni" in msgs[0], FakeTG.sent
+monitor.main()
+assert not [m for m in FakeTG.sent if m.startswith("⚡")], FakeTG.sent          # niente doppioni
+
+# --- Telegram rifiuta un messaggio: gli altri partono, quello si ritenta al giro dopo
+open("sent_alerts.json", "w").write(prima)
+class TGRifiuta(FakeTG):
+    def send(self, text, image_url=None):
+        if "5 occasioni" in text:
+            return False
+        return super().send(text, image_url)
+monitor.Telegram = TGRifiuta
+FakeTG.sent = []
+monitor.main()
 sent = json.load(open("sent_alerts.json"))
-assert "1:605" in sent and "1:606" in sent
+assert {"1:605", "1:606"} <= set(sent) and "1:99" not in sent and "1:601" not in sent, set(sent)
+monitor.Telegram = FakeTG
+FakeTG.sent = []
+monitor.main()
+msgs = [m for m in FakeTG.sent if m.startswith("⚡")]
+assert len(msgs) == 1 and "5 occasioni" in msgs[0], FakeTG.sent
+
+# dopo 3 rifiuti di fila si smette; un messaggio riuscito azzera il conto; limite per giro
+def deal(i, profit=10):
+    return {"price": 5, "ref": 20, "trend": 20, "capped": False, "discount": 50, "profit": profit, "margin": 99,
+            "expansion": "E", "number": "1", "rarity": "R", "language": "en", "reverse": False,
+            "condition": "Near Mint", "seller": "s", "country": "DE", "hub": True, "cheaper_than": None,
+            "alert_key": f"9:{i}", "url": "u", "cm_url": "c", "image": None}
+class TGEsiti:
+    def __init__(self, esiti): self.esiti, self.n = list(esiti), 0
+    def send(self, text, image_url=None):
+        self.n += 1
+        return self.esiti.pop(0)
+def invia(esiti, n, max_msgs=500):
+    tgx, sa2 = TGEsiti(esiti), {}
+    nt = monitor.Notifier(tgx, {"paused": False}, sa2, max_msgs, False)
+    nt.send({f"C{i}": [deal(i, 100 - i)] for i in range(n)})
+    nt.send({"Altra": [deal(99)]})                          # espansione successiva
+    return tgx.n, set(sa2)
+assert invia([False] * 9, 5) == (3, set())
+assert invia([False, False, True, False, True, True], 5) == (6, {"9:2", "9:4", "9:99"})
+assert invia([True] * 9, 5, max_msgs=2) == (2, {"9:0", "9:1"})
+print("INVII OK")
+
+# --- giro interrotto a metà: i messaggi già mandati restano segnati ------------
+open("sent_alerts.json", "w").write(prima)
+_exps = FakeCT.get_marketplace_products_by_expansion
+_idx0 = open("cards_index.json").read()
+_i = json.loads(_idx0)
+_i["expansions"]["200"] = {"name": "Base Set", "code": "bs", "blueprints": {"2": {"name": "Tyranitar ex"}}}
+json.dump(_i, open("cards_index.json", "w"))
+def interrotto(self, eid, language=None):
+    if eid == 200:
+        os.kill(os.getpid(), monitor.signal.SIGTERM)
+    return _exps(self, eid, language)
+FakeCT.get_marketplace_products_by_expansion = interrotto
+_run = state.load_bot_state()["last_run_at"]
+try:
+    monitor.main()
+    raise AssertionError("doveva interrompersi")
+except SystemExit as e:
+    assert "interrotto" in str(e), e
+assert tutte <= set(json.load(open("sent_alerts.json"))) and state.load_bot_state()["last_run_at"] == _run
+FakeCT.get_marketplace_products_by_expansion = _exps
+open("cards_index.json", "w").write(_idx0)
+print("GIRO INTERROTTO OK")
+
+# --- salute: bot fermo e giri falliti --------------------------------------------
+from datetime import timedelta  # noqa: E402
+def fermo(minuti):
+    return monitor.stopped_message({"last_run_at": (state.now() - timedelta(minutes=minuti)).isoformat()},
+                                   {"max_gap_minutes": 180})
+assert fermo(130) is None and "5 h 10 min" in fermo(310) and monitor.stopped_message({}, {}) is None
+import health  # noqa: E402
+health.Telegram = FakeTG
+FakeTG.sent = []
+health.main(); health.main()
+bs2 = state.load_bot_state()
+assert len(FakeTG.sent) == 1 and "fallito" in FakeTG.sent[0] and bs2["failures_in_a_row"] == 2, FakeTG.sent
+monitor.main()
+assert state.load_bot_state()["failures_in_a_row"] == 0
+print("SALUTE OK")
+
+# --- andamento del prezzo nel messaggio -------------------------------------------
+def giorni_fa(n):
+    return (state.now() - timedelta(days=n)).date().isoformat()
+assert monitor.trend_changes({giorni_fa(7): 1000, giorni_fa(31): 800}, 12) == {7: 20, 30: 50}
+assert monitor.trend_changes({giorni_fa(7): 50}, 12) == {} and monitor.trend_changes({}, 12) == {}
+msg = monitor.format_message("X", [dict(deal(1), changes={7: 20, 30: 50})])
+assert "20,00 € (+20% in 7 giorni, +50% in 30 giorni)" in msg and "salito da poco" in msg, msg
+msg = monitor.format_message("X", [dict(deal(1), changes={7: -12})])
+assert "(-12% in 7 giorni)" in msg and "salito da poco" not in msg, msg
+print("ANDAMENTO PREZZO OK")
+
+# --- registro permanente dei prezzi -------------------------------------------------
+import registro  # noqa: E402
+nomi = {"1": ["1", "Charizard ex", "Obsidian Flames", "223", "SIR"], "2": ["2", "Pidgey", "Base; Set", "", ""]}
+oggi = state.now().date()
+storia = {"1": {giorni_fa(i): 1500 if i < 4 else 1000 for i in range(35)}, "2": {giorni_fa(0): 100}, "1:en": {giorni_fa(0): 1}}
+registro.update(storia, nomi, "reg")
+registro.update({"1": {giorni_fa(0): 1600}}, {}, "reg")       # giorno aggiornato, descrizione conservata
+serie = registro.read_series(giorni_fa(95), "reg")
+assert serie["1"] == {**storia["1"], giorni_fa(0): 1600} and serie["2"] == storia["2"] and "1:en" not in serie, serie
+assert registro.write_trends(serie, nomi, oggi, 5, "reg") == 1
+righe = open("reg/tendenze.csv", encoding="utf-8-sig").read().splitlines()
+assert righe[1] == "1;Charizard ex;Obsidian Flames;223;SIR;15,00;10,00;50;10,00;50;;", righe
+assert registro.changes({giorni_fa(0): 100, giorni_fa(1): 100, giorni_fa(7): 1, giorni_fa(8): 1}, oggi) == (100, {})
+print("REGISTRO OK")
 del MARKET[100][1][-14:]
-print("OLTRE LE 5 INSERZIONI OK")
 
 # --- salvataggio atomico: nessun file .tmp lasciato in giro --------------------
 state.save_json("prova.json", {"a": 1})

@@ -28,6 +28,11 @@ QUASI OCCASIONE: guadagno netto di almeno daily_summary.near_deal_min_profit_eur
 ma sotto una delle due soglie. Niente messaggio singolo: finisce solo nel
 riepilogo serale.
 
+INVIO: le occasioni partono appena trovate, un'espansione alla volta, in
+messaggi da MAX_LISTINGS_PER_MESSAGE inserzioni per carta: nessuna aspetta il
+giro dopo. Quelle che Telegram rifiuta non vengono segnate e si ritentano al
+giro dopo. Se il giro si interrompe gli stati si salvano lo stesso.
+
 Lo storico (price_history.json) tiene il trend Cardmarket di ogni giorno,
 per il riepilogo serale delle carte salite/scese.
 
@@ -36,6 +41,7 @@ Opzioni: --dry-run  stampa i messaggi nel log senza mandarli né salvare nulla
 """
 import html
 import os
+import signal
 import statistics
 import sys
 import time
@@ -43,7 +49,7 @@ from datetime import datetime, timedelta
 from urllib.parse import quote_plus
 
 from cardtrader_api import CardTraderClient
-from state import (CONFIG_FILE, HISTORY_FILE, SENT_ALERTS_FILE, BOT_STATE_FILE,
+from state import (TZ, CONFIG_FILE, HISTORY_FILE, SENT_ALERTS_FILE, BOT_STATE_FILE,
                    now, today, load_json, save_json, load_bot_state, load_sent_alerts,
                    prune_sent_alerts, effective_profit, effective_min_reference)
 from telegram_bot import Telegram
@@ -61,6 +67,10 @@ CONDITION_SHORT = {"Mint": "M", "Near Mint": "NM", "Slightly Played": "SP",
 LANG_LABEL = {"en": "🇬🇧 Inglese", "jp": "🇯🇵 Giapponese"}
 LANG_ALIASES = {"ja": "jp", "jap": "jp", "japanese": "jp", "english": "en"}
 MAX_LISTINGS_PER_MESSAGE = 5
+MAX_SEND_FAILS = 3  # invii Telegram rifiutati di fila dopo cui si aspetta il prossimo giro
+TREND_DAYS = (7, 30)  # confronti col trend Cardmarket di giorni fa, nei messaggi
+RISING_PCT = 25  # da questo aumento il messaggio avvisa che il prezzo è salito da poco
+MAX_TREND_RATIO = 10  # oltre 10 volte in più o in meno è quasi sempre un errore, non un trend
 HISTORY_MIN_EUR = 2  # sotto questo trend niente storico: al riepilogo serale non serve
 SELL_LABEL = ["low"]  # impostato da main() per i messaggi
 SUSPICIOUS_DISCOUNT = 80  # oltre questo sconto il riferimento è probabilmente falsato
@@ -133,6 +143,17 @@ def value_days_ago(series, days):
         if day in series:
             return series[day] / 100
     return None
+
+
+def trend_changes(series, current):
+    """{giorni: variazione %} del trend Cardmarket rispetto a 7 e 30 giorni fa,
+    solo per i periodi già coperti dallo storico."""
+    out = {}
+    for days in TREND_DAYS:
+        old = value_days_ago(series, days)
+        if old and current and 1 / MAX_TREND_RATIO <= current / old <= MAX_TREND_RATIO:
+            out[days] = round((current / old - 1) * 100)
+    return out
 
 
 def prune_history(history, keep_days):
@@ -321,6 +342,10 @@ def check_expansion(exp, products_by_bp, settings, sent_alerts, history, prices,
         for (reverse, _lang), items in groups.items():
             deals = deals_for_group(bp_id, bp, exp, reverse, items, settings, sent_alerts, cm, stats)
             if deals:
+                # lo storico è del trend normale: non vale per le reverse holo
+                changes = {} if reverse else trend_changes(history.get(bp_id, {}), cm.get("trend"))
+                for x in deals:
+                    x["changes"] = changes
                 found.setdefault(bp["name"], []).extend(deals)
     return found
 
@@ -354,7 +379,11 @@ def format_message(card_name, deals):
                       f" ({'trend' if SELL_LABEL[0] == 'trend' or d.get('capped') else 'minimo'} Cardmarket)",
                   f"💵 Guadagno netto: <b>+{eur(d['profit'])}</b> (+{d['margin']}%), già tolti commissione e costi"]
         if d.get("trend"):
-            lines.append(f"📈 Trend Cardmarket: {eur(d['trend'])}")
+            changes = d.get("changes") or {}
+            diff = ", ".join(f"{ch:+d}% in {days} giorni" for days, ch in changes.items())
+            lines.append(f"📊 Trend Cardmarket: {eur(d['trend'])}" + (f" ({diff})" if diff else ""))
+            if max(changes.values(), default=0) >= RISING_PCT:
+                lines.append("📈 Prezzo salito da poco: potrebbe riscendere prima che tu la rivenda")
         if d["discount"] >= SUSPICIOUS_DISCOUNT:
             lines.append("⚠️ Sconto sospetto: forse il prezzo Cardmarket è di un'altra versione, controlla")
         if d["cheaper_than"]:
@@ -439,6 +468,74 @@ def build_daily_summary(index, history, sent_alerts, cfg, near=None, settings=No
 
 
 # ---------------------------------------------------------------------------
+# Salute del bot e invio
+# ---------------------------------------------------------------------------
+
+def stopped_message(bot_state, cfg):
+    """Avviso se dall'ultimo giro riuscito è passato troppo tempo, o None."""
+    last = bot_state.get("last_run_at")
+    if not last:
+        return None
+    last_dt = datetime.fromisoformat(last)
+    gap = int((now() - last_dt).total_seconds() // 60)
+    if gap <= cfg.get("max_gap_minutes", 180):
+        return None
+    return (f"⚠️ <b>Il bot Pokémon è rimasto fermo per {gap // 60} h {gap % 60} min</b>, dalle "
+            f"{last_dt.astimezone(TZ).strftime('%H:%M del %d/%m')} a ora. "
+            "Se succede spesso, controlla il job su cron-job.org.")
+
+
+class Notifier:
+    """Manda le occasioni man mano che il giro le trova. Quelle non partite non
+    vengono segnate in sent_alerts: il giro dopo le ritrova e le ritenta."""
+
+    def __init__(self, tg, bot_state, sent_alerts, max_msgs, dry_run):
+        self.tg, self.bot_state, self.sent_alerts = tg, bot_state, sent_alerts
+        self.max_msgs, self.dry_run = max_msgs, dry_run
+        self.msgs = self.total = self.found = self.fails = 0
+        self.stop_said = False
+
+    def _can_send(self):
+        """Un rifiuto isolato di Telegram non ferma gli altri messaggi; dopo
+        MAX_SEND_FAILS di fila, o al limite di messaggi, si riprova al prossimo giro."""
+        if self.msgs < self.max_msgs and self.fails < MAX_SEND_FAILS:
+            return True
+        if not self.stop_said:
+            why = (f"Limite di {self.max_msgs} messaggi raggiunto" if self.msgs >= self.max_msgs
+                   else f"Telegram ha rifiutato {self.fails} messaggi di fila")
+            print(f"  {why}: il resto al prossimo giro.")
+            self.stop_said = True
+        return False
+
+    def send(self, deals_by_card):
+        self.found += sum(len(v) for v in deals_by_card.values())
+        if self.bot_state["paused"]:
+            return
+        # prima i guadagni netti credibili più alti, in fondo gli sconti sospetti
+        order = lambda x: (x["discount"] >= SUSPICIOUS_DISCOUNT, -x["profit"])
+        for card, deals in sorted(deals_by_card.items(), key=lambda kv: min(map(order, kv[1]))):
+            deals = sorted(deals, key=order)
+            # più di MAX_LISTINGS_PER_MESSAGE occasioni: più messaggi di fila
+            for i in range(0, len(deals), MAX_LISTINGS_PER_MESSAGE):
+                if not self._can_send():
+                    return
+                shown = deals[i:i + MAX_LISTINGS_PER_MESSAGE]
+                if not self.tg.send(format_message(card, shown), image_url=shown[0].get("image")):
+                    self.fails += 1
+                    print(f"  Messaggio non partito ({card}): verrà ritentato al prossimo giro.")
+                    continue
+                self.fails = 0
+                for x in shown:
+                    self.sent_alerts[x["alert_key"]] = {"p": int(round(x["price"] * 100)), "d": today(),
+                                                        "n": card, "s": x["margin"], "g": x["profit"]}
+                self.msgs += 1
+                self.total += len(shown)
+                print(f"  -> Notificata: {card} ({len(shown)})")
+                if not self.dry_run:
+                    time.sleep(1)  # Telegram: al massimo ~1 messaggio al secondo nella stessa chat
+
+
+# ---------------------------------------------------------------------------
 
 def main():
     dry_run = "--dry-run" in sys.argv
@@ -500,6 +597,11 @@ def main():
         "renotify_pct": notif.get("renotify_if_cheaper_pct", 10),
     }
 
+    stopped = stopped_message(bot_state, config.get("health", {}))
+    if stopped and tg.send(stopped):
+        # se anche i prossimi giri falliscono non si ripete a ogni giro
+        bot_state["last_run_at"] = now().isoformat(timespec="seconds")
+
     SELL_LABEL[0] = settings["sell_price"]
     client = CardTraderClient(ct_token)
     # le espansioni senza nemmeno un prezzo (es. set cinesi) non si scaricano
@@ -515,9 +617,41 @@ def main():
         print(f"ATTENZIONE: prezzi Cardmarket vecchi di {round(age_h)} ore (workflow 'Update Cardmarket prices').")
     stats = {"listings": 0, "ct_zero": 0, "no_cm": 0, "suspect_ref": 0, "closest": [],
              "near": [], "near_suspect": 0}
+    notifier = Notifier(tg, bot_state, sent_alerts, notif.get("max_messages_per_run", 500), dry_run)
+
+    def save_all(success):
+        if dry_run:
+            return
+        prune_history(history, ph.get("keep_days", 40))
+        save_json(HISTORY_FILE, history, compact=True)
+        save_json(SENT_ALERTS_FILE, prune_sent_alerts(sent_alerts, notif.get("forget_after_days", 60)), indent=0)
+        if success:
+            bot_state["last_run_at"] = now().isoformat(timespec="seconds")
+            bot_state["failures_in_a_row"] = 0
+        save_json(BOT_STATE_FILE, bot_state)
+
+    def stop_on_sigterm(signum, frame):
+        raise SystemExit(f"Giro interrotto (segnale {signum})")
+    signal.signal(signal.SIGTERM, stop_on_sigterm)
+    try:
+        scan(expansions, client, settings, sent_alerts, history, prices, notifier, stats,
+             index, config, bot_state, tg)
+    except BaseException:
+        # i messaggi già mandati restano segnati e non arrivano doppi al giro dopo
+        print("Giro interrotto: salvo comunque gli stati.")
+        save_all(False)
+        raise
+    save_all(True)
+    print(f"Scansione completata in {round(time.time() - start)}s. "
+          f"Messaggi: {notifier.msgs}, occasioni notificate: {notifier.total}.")
+
+
+def scan(expansions, client, settings, sent_alerts, history, prices, notifier, stats,
+         index, config, bot_state, tg):
+    """Controlla tutte le espansioni, manda le occasioni e il riepilogo serale.
+    Solleva SystemExit se Cardtrader non risponde."""
     langs_seen = {}
     sample_printed = False
-    deals_by_card = {}
     errors = errors_in_a_row = 0
     failure = None
     for i, (exp_id, exp) in enumerate(expansions.items(), 1):
@@ -546,8 +680,7 @@ def main():
                 print(f"  Proprietà di un'inserzione: {p.get('properties_hash')}; "
                       f"venditore: {sorted((p.get('user') or {}))}")
                 sample_printed = True
-        for card, deals in check_expansion(exp, products, settings, sent_alerts, history, prices, stats).items():
-            deals_by_card.setdefault(card, []).extend(deals)
+        notifier.send(check_expansion(exp, products, settings, sent_alerts, history, prices, stats))
 
     print(f"Lingue delle inserzioni scaricate: {dict(sorted(langs_seen.items(), key=lambda kv: -kv[1]))}")
     print(f"Inserzioni idonee: {stats['listings']}, di cui CT Zero: {stats['ct_zero']}")
@@ -575,41 +708,10 @@ def main():
         print(f"  {n['profit']:+.2f} € ({n['margin']:+d}%)  {n['name']} · {n['expansion']} · {n['language']}"
               f" · compri a {n['price']:.2f} €, rivendi a {n['ref']:.2f} €")
 
-    pending = sum(len(v) for v in deals_by_card.values())
-    print(f"Occasioni da notificare: {pending} su {len(deals_by_card)} carte")
-    sent_msgs = total = 0
-    max_msgs = notif.get("max_messages_per_run", 30)
+    print(f"Occasioni trovate: {notifier.found} (mandate subito, appena trovate)")
     if bot_state["paused"]:
         print("Bot in pausa: nessuna notifica inviata.")
     else:
-        def priority(kv):
-            # prima i guadagni netti credibili più alti
-            ok = [x for x in kv[1] if x["discount"] < SUSPICIOUS_DISCOUNT]
-            if not ok:
-                return (1, 0)
-            return (0, -max(x["profit"] for x in ok))
-        for card, deals in sorted(deals_by_card.items(), key=priority):
-            if sent_msgs >= max_msgs:
-                print(f"  Limite di {max_msgs} messaggi raggiunto: il resto al prossimo giro.")
-                break
-            ordered = sorted(deals, key=lambda x: (x["discount"] >= SUSPICIOUS_DISCOUNT, -x["profit"]))
-            best = ordered[0]
-            if not tg.send(format_message(card, deals), image_url=best.get("image")):
-                print("  Telegram ha rifiutato l'invio: il resto verrà ritentato al prossimo giro.")
-                break
-            # si segnano come notificate solo le inserzioni mostrate nel messaggio:
-            # quelle oltre il limite ("…e altre N") restano per il giro dopo
-            shown = ordered[:MAX_LISTINGS_PER_MESSAGE]
-            for x in shown:
-                sent_alerts[x["alert_key"]] = {"p": int(round(x["price"] * 100)), "d": today(),
-                                               "n": card, "s": x["margin"], "g": x["profit"]}
-            sent_msgs += 1
-            total += len(shown)
-            print(f"  -> Notificata: {card} ({len(shown)}"
-                  + (f", altre {len(deals) - len(shown)} al prossimo giro)" if len(deals) > len(shown) else ")"))
-            if not dry_run:
-                time.sleep(1)
-
         summary_cfg = config.get("daily_summary", {})
         if (summary_cfg and bot_state.get("last_summary_date") != today()
                 and now().hour >= summary_cfg.get("hour", 20)):
@@ -618,19 +720,12 @@ def main():
                 bot_state["last_summary_date"] = today()
                 print("  -> Inviato il riepilogo giornaliero")
 
-    if not dry_run:
-        prune_history(history, ph.get("keep_days", 40))
-        save_json(HISTORY_FILE, history, compact=True)
-        save_json(SENT_ALERTS_FILE, prune_sent_alerts(sent_alerts, notif.get("forget_after_days", 60)), indent=0)
-        save_json(BOT_STATE_FILE, bot_state)
-    print(f"Scansione completata in {round(time.time() - start)}s. "
-          f"Messaggi: {sent_msgs}, occasioni notificate: {total}.")
     if errors:
         print(f"Espansioni non scaricate per errore: {errors}/{len(expansions)}")
     if failure is None and expansions and errors == len(expansions):
         failure = f"Cardtrader ha dato errore su tutte le {errors} espansioni"
     if failure:
-        # stati già salvati e occasioni trovate già mandate: ora il giro fallisce
+        # occasioni trovate già mandate: il giro fallisce e main() salva gli stati
         sys.exit(f"GIRO FALLITO: {failure}")
 
 

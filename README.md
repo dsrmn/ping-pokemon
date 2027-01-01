@@ -19,9 +19,11 @@ Gira da solo su GitHub Actions. Fratello di `ping-carte` (Yu-Gi-Oh!).
    `listino_prices.json`). I prezzi TCGdex (`cardmarket_prices.json`) restano
    come riserva e per `ping-ebay-lotti`.
 3. **Monitor** – `monitor.py` scarica le inserzioni un'espansione alla volta,
-   calcola il prezzo di riferimento e manda un messaggio per carta, prima
-   quelle con lo sconto più alto (max `notifications.max_messages_per_run`
-   per giro, il resto al giro dopo).
+   calcola il prezzo di riferimento e manda le occasioni **appena trovate**,
+   senza aspettare la fine del giro: un messaggio per carta, più messaggi se
+   le inserzioni sono più di 5 (max `notifications.max_messages_per_run` = 500
+   per giro). Se Telegram rifiuta un messaggio gli altri partono lo stesso e
+   quello si ritenta al giro dopo.
 
 ## Quando è un'occasione
 
@@ -51,6 +53,26 @@ Filtri: solo venditori CT Zero (`ct_zero_only`), lingue in `languages`
 (`en`, `jp`), condizione minima `min_condition`, niente carte gradate.
 Venditori di tutti i Paesi (`deal_seller_countries` vuoto). Un'inserzione già
 segnalata torna solo se scende di almeno `notifications.renotify_if_cheaper_pct`%.
+
+Accanto al trend Cardmarket il messaggio mostra la **variazione a 7 e 30
+giorni** (quando lo storico li copre) e avvisa se il prezzo è salito da poco
+di almeno il 25%: potrebbe riscendere prima della rivendita.
+
+## Registro dei prezzi
+
+Ogni mattina `registro.py` salva i prezzi per sempre nella cartella
+`registro/`, in file CSV che si aprono con Excel:
+
+- `prezzi-AAAA-MM.csv`: il trend Cardmarket di ogni carta, una colonna al giorno;
+- `tendenze.csv`: prezzo di oggi e variazione a 7, 30 e 90 giorni delle carte
+  da almeno `daily_summary.min_reference_eur` (5 €), prima le più salite.
+
+## Salute del bot
+
+Arriva un avviso su Telegram se un giro **fallisce** (al massimo uno ogni 2
+ore) o se il bot è rimasto **fermo** per più di `health.max_gap_minutes` (180).
+Se un giro si interrompe a metà, i messaggi già mandati restano segnati e non
+arrivano doppi.
 
 ## Riepilogo serale
 
