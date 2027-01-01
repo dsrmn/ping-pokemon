@@ -53,6 +53,7 @@ class FakeTG:
     def __init__(self, token, chat_id, dry_run=False):
         self.chat_id = str(chat_id)
         self.updates = []
+    def send_rich(self, content): return False     # tabella rifiutata: parte lo stesso avviso come testo
     def send(self, text, image_url=None):
         FakeTG.sent.append(text)
         FakeTG.images.append(image_url)
@@ -330,6 +331,7 @@ def deal(i, profit=10):
             "alert_key": f"9:{i}", "url": "u", "cm_url": "c", "image": None}
 class TGEsiti:
     def __init__(self, esiti): self.esiti, self.n = list(esiti), 0
+    def send_rich(self, content): return False
     def send(self, text, image_url=None):
         self.n += 1
         return self.esiti.pop(0)
@@ -408,6 +410,63 @@ righe = open("reg/tendenze.csv", encoding="utf-8-sig").read().splitlines()
 assert righe[1] == "1;Charizard ex;Obsidian Flames;223;SIR;15,00;10,00;50;10,00;50;;", righe
 assert registro.changes({giorni_fa(0): 100, giorni_fa(1): 100, giorni_fa(7): 1, giorni_fa(8): 1}, oggi) == (100, {})
 print("REGISTRO OK")
+
+# --- messaggi strutturati: scheda, tabella, riepilogo ----------------------------------
+import xml.etree.ElementTree as ET  # noqa: E402
+def albero(contenuto):
+    assert len(contenuto) <= 32768
+    return ET.fromstring("<x>" + contenuto.replace(" bordered striped compact", "").replace(" bordered striped", "") + "</x>")
+def testo(el):
+    return "".join(el.itertext()).replace("\u00a0", " ").replace("\u2011", "-")
+def celle(el):
+    return [[testo(c) for c in r] for r in el.iter("tr")]
+x1 = deal(1, 10) | {"expansion": "A & B", "set_code": "obf", "number": "223/197", "url": "https://x/1?a=1&b=2",
+                    "image": "https://x/i.jpg", "changes": {7: 30}, "seller": "S <3 1-Day Ready"}
+x2 = deal(2, 20) | {"set_code": None, "language": "jp", "reverse": True, "cheaper_than": 9, "discount": 85}
+a1 = albero(monitor.format_deals_rich("Koa <x>", [x1]))
+scheda = dict(celle(a1))
+assert testo(a1.find("h3")) == "⚡ Koa <x>" and scheda["Compri a"] == "5,00 €", scheda
+assert scheda["Rivendi a"] == "20,00 € (minimo Cardmarket)" and scheda["Guadagno netto"] == "+10,00 € (+99%)", scheda
+assert scheda["Trend"] == "20,00 € (+30% in 7 giorni)" and "📈" in testo(a1) and scheda["Set"] == "A & B", scheda
+assert scheda["Stato"] == "Near Mint · 🇬🇧 Inglese" and scheda["Venditore"] == "🇩🇪 S <3", scheda
+assert a1.find("details/img").get("src") == "https://x/i.jpg" and a1.find("p/a") is not None
+a2 = albero(monitor.format_deals_rich("Koa", [x2, x1]))
+assert celle(a2)[1:] == [["OBF-223 NM 🇬🇧 📈", "5,00 €", "20,00 €", "+10,00 €", "🇩🇪 S <3"],
+                         ["E NM 🇯🇵 Rev. ⬇️⚠️", "5,00 €", "20,00 €", "+20,00 €", "🇩🇪 s"]], celle(a2)   # sospetta in fondo
+a3 = albero(monitor.build_summary_rich(_idx, _hist, {}, scfg, _near, sett))
+assert len(list(a3.iter("table"))) == 3 and "Quasi occasioni" in testo(a3) and "+100%" in testo(a3) and "-50%" in testo(a3)
+assert "Nessuna carta" in testo(albero(monitor.build_summary_rich({"expansions": {}}, {}, {}, scfg, [], sett)))
+class TGRicco:
+    def __init__(self, ok): self.ok, self.ricchi, self.testi = ok, [], []
+    def send_rich(self, c): self.ricchi.append(c); return self.ok
+    def send(self, t, image_url=None): self.testi.append(t); return True
+for ok in (True, False):
+    tgx, stato, sa3 = TGRicco(ok), {"paused": False}, {}
+    monitor.Notifier(tgx, stato, sa3, 500, True).send({"X": [dict(x1)]})
+    assert len(tgx.ricchi) == 1 and len(tgx.testi) == (0 if ok else 1) and list(sa3) == ["9:1"]
+    assert list(stato["last_formats"]) == ["tabella" if ok else "testo"]
+print("MESSAGGI STRUTTURATI OK")
+
+# --- verifica quotidiana ------------------------------------------------------------------
+import verifica  # noqa: E402
+verifica.CardTraderClient = FakeCT
+monitor.main()
+bs3 = state.load_bot_state()
+assert bs3["max_listing_id"] == max(p["id"] for l in MARKET[100].values() for p in l), bs3
+verifica.take_photo()
+foto = json.load(open("verifica.json"))
+assert foto["expansions"] == 1 and foto["deals"] and {x["status"] for x in foto["deals"]} == {"segnalata"}, foto
+sa4 = state.load_sent_alerts()
+x = foto["deals"][0]
+assert verifica.status(x, {}, bs3, 10) == "persa" and verifica.status(x, {}, {"max_listing_id": 0}, 10) == "da ricontrollare"
+assert verifica.status(x, {}, {"max_listing_id": 1}, 10) == "nuova" and verifica.status(x, {}, {"paused": True}, 10) == "bot in pausa"
+assert verifica.status(x | {"price": x["price"] / 2}, sa4, bs3, 10) == "ribasso non segnalato"
+foto["deals"][0]["status"] = "persa"
+foto["skipped"] = [[10.0, 50, "N's Zorua", "Pokémon Center", 40.0, 60.0, "en"]]
+assert verifica.build_report(foto, sa4, bs3, 10)[1] == []             # segnalata nel frattempo
+rap, perse = verifica.build_report(foto, {}, bs3, 10)
+assert len(perse) == 1 and "NON SEGNALATE: 1" in rap and x["url"] in rap and "N's Zorua" in rap, rap
+print("VERIFICA QUOTIDIANA OK")
 del MARKET[100][1][-14:]
 
 # --- salvataggio atomico: nessun file .tmp lasciato in giro --------------------

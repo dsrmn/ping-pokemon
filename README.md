@@ -58,6 +58,11 @@ Accanto al trend Cardmarket il messaggio mostra la **variazione a 7 e 30
 giorni** (quando lo storico li copre) e avvisa se il prezzo è salito da poco
 di almeno il 25%: potrebbe riscendere prima della rivendita.
 
+Gli avvisi arrivano come **scheda** (una sola occasione) o come **tabella** con
+una riga per copia (più occasioni); "Mostra la carta" apre l'immagine. Anche il
+riepilogo serale è in tabelle. Se Telegram rifiuta il formato, lo stesso
+messaggio parte come testo.
+
 ## Registro dei prezzi
 
 Ogni mattina `registro.py` salva i prezzi per sempre nella cartella
@@ -73,6 +78,14 @@ Arriva un avviso su Telegram se un giro **fallisce** (al massimo uno ogni 2
 ore) o se il bot è rimasto **fermo** per più di `health.max_gap_minutes` (180).
 Se un giro si interrompe a metà, i messaggi già mandati restano segnati e non
 arrivano doppi.
+
+## Verifica quotidiana
+
+Il workflow "Verifica quotidiana" (`verifica.py foto`) scarica il mercato per
+conto suo e controlla se ci sono occasioni in vendita che il bot non ha
+segnalato. Non manda messaggi: salva il risultato nel ramo `verifica-dati`.
+`python verifica.py rapporto verifica.json` lo riassume. Lo avvia e lo legge
+Claude ogni mattina.
 
 ## Riepilogo serale
 

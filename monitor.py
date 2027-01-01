@@ -261,6 +261,7 @@ def deals_for_group(bp_id, bp, exp, reverse, eligible, settings, sent_alerts, cm
             "margin": round((net - price) / price * 100),
             "n_listings": len(eligible),
             "expansion": exp["name"],
+            "set_code": exp.get("code"),
             "number": bp.get("number"),
             "rarity": bp.get("rarity"),
             "language": get_language(p) or "?",
@@ -403,6 +404,144 @@ def format_message(card_name, deals):
     return "\n".join(lines)
 
 
+# ---------------------------------------------------------------------------
+# Messaggi strutturati: schede e tabelle vere di Telegram. Se Telegram li
+# rifiuta parte lo stesso avviso come testo (format_message).
+# ---------------------------------------------------------------------------
+
+RICH_MAX_CHARS = 30000  # limite di Telegram: 32768
+
+
+def esc(value):
+    return html.escape(str(value), quote=True)
+
+
+def link(url, label):
+    return f'<a href="{esc(url)}">{label}</a>'
+
+
+def rich_table(rows, head=None, aligns=()):
+    """Tabella da righe di celle HTML già pronte; aligns = allineamento per colonna."""
+    def row(cells, tag):
+        return "<tr>" + "".join(f'<{tag} align="{aligns[i] if i < len(aligns) else "left"}">{c}</{tag}>'
+                                for i, c in enumerate(cells)) + "</tr>"
+    return ("<table bordered striped" + (" compact>" + row(head, "th") if head else ">")
+            + "".join(row(r, "td") for r in rows) + "</table>")
+
+
+def rich_text(parts):
+    """Unisce le parti tenendo insieme importo ed €."""
+    return "".join(p for p in parts if p).replace(" €", "\u00a0€")
+
+
+def card_version(x):
+    """Versione in breve per le tabelle: sigla del set e numero (es. OBF-223)."""
+    number, code = str(x.get("number") or "").split("/")[0], str(x.get("set_code") or "").upper()
+    return f"{code}-{number}" if code and number else code or x["expansion"]
+
+
+def lang_flag(code):
+    return LANG_LABEL[code].split(" ")[0] if code in LANG_LABEL else ("" if code == "?" else code.upper())
+
+
+def changes_text(d):
+    return ", ".join(f"{ch:+d}% in {days} giorni" for days, ch in (d.get("changes") or {}).items())
+
+
+def deal_marks(d):
+    """[(simbolo, spiegazione)] delle particolarità di un'occasione."""
+    marks = []
+    if max((d.get("changes") or {}).values(), default=0) >= RISING_PCT:
+        marks.append(("📈", "Prezzo salito da poco: potrebbe riscendere"))
+    if d.get("cheaper_than"):
+        marks.append(("⬇️", "Ribassata"))
+    if d["discount"] >= SUSPICIOUS_DISCOUNT:
+        marks.append(("⚠️", "Sconto sospetto: forse è un'altra versione, controlla"))
+    return marks
+
+
+def format_deals_rich(card_name, deals):
+    """Avviso strutturato: una scheda se l'occasione è una sola, una tabella se
+    sono di più. L'immagine della carta sta in una parte da aprire."""
+    deals = sorted(deals, key=lambda d: (d["discount"] >= SUSPICIOUS_DISCOUNT, -d["profit"]))
+    best = deals[0]
+    # "1-Day Ready" è un'etichetta di Cardtrader in coda al nome: qui occupa solo spazio
+    seller = lambda d: f"{flag(d.get('country'))} {esc(str(d['seller']).removesuffix(' 1-Day Ready'))}".strip()
+    source = lambda d: "trend" if SELL_LABEL[0] == "trend" or d.get("capped") else "minimo"
+    parts = [f"<h3>⚡ {esc(card_name)}</h3>"]
+    if len(deals) == 1:
+        d = best
+        rows = [("Compri a", f"<b>{eur(d['price'])}</b>"),
+                ("Rivendi a", f"{eur(d['ref'])} ({source(d)} Cardmarket)"),
+                ("Guadagno netto", f"<b>+{eur(d['profit'])}</b> (+{d['margin']}%)")]
+        if d.get("trend"):
+            rows.append(("Trend", eur(d["trend"]) + (f" ({changes_text(d)})" if changes_text(d) else "")))
+        if d.get("cheaper_than"):
+            rows.append(("Prima costava", f"{eur(d['cheaper_than'])} ⬇️"))
+        rows += [("Set", esc(d["expansion"])),
+                 ("Versione", " · ".join(esc(v) for v in (d["number"], d["rarity"],
+                                                          "Reverse holo" if d["reverse"] else "") if v)),
+                 ("Stato", " · ".join(esc(v) for v in (d["condition"], LANG_LABEL.get(d["language"],
+                                                                                      lang_flag(d["language"]))) if v)),
+                 ("Venditore", seller(d))]
+        parts.append(rich_table([(k, v) for k, v in rows if v]))
+        notes = [f"{s} {t}" for s, t in deal_marks(d) if s != "⬇️"]
+        if notes:
+            parts.append(f"<p>{' · '.join(notes)}</p>")
+        parts.append(f"<p>{link(d['url'], 'Apri su Cardtrader')} · {link(d['cm_url'], 'Cerca su Cardmarket')}</p>")
+        foot = ["Guadagno già al netto di commissione e costi"]
+    else:
+        parts.append(f"<p>{len(deals)} occasioni, la migliore: <b>+{eur(best['profit'])}</b> netti"
+                     f" comprando a {eur(best['price'])}</p>")
+        rows, legend = [], {}
+        for d in deals:
+            marks = deal_marks(d)
+            legend.update(marks)
+            state = " ".join(v for v in (CONDITION_SHORT.get(d["condition"], "?"), lang_flag(d["language"]),
+                                         "Rev." if d["reverse"] else "", "".join(s for s, _ in marks)) if v)
+            version = esc(card_version(d)).replace("-", "\u2011")
+            rows.append((f"{link(d['url'], version)} {state}", f"<b>{eur(d['price'])}</b>", eur(d["ref"]),
+                         f"<b>+{eur(d['profit'])}</b>", seller(d)))
+        parts.append(rich_table(rows, ("Versione", "Compri", "Rivendi", "Netto", "Venditore"),
+                                ("left", "right", "right", "right", "left")))
+        parts.append(f"<p>{link(best['cm_url'], 'Cerca su Cardmarket')}</p>")
+        foot = [f"{s} {t}" for s, t in legend.items()] + ["Netto = già tolti commissione e costi"]
+    if best.get("image"):
+        parts.append(f'<details><summary>Mostra la carta</summary><img src="{esc(best["image"])}"/></details>')
+    parts.append(f"<footer>{' · '.join(foot)}</footer>")
+    return rich_text(parts)
+
+
+def build_summary_rich(index, history, sent_alerts, cfg, near, settings):
+    """Il riepilogo serale con una tabella per le quasi occasioni, una per le
+    carte in salita e una per quelle in discesa."""
+    n_max = cfg.get("max_lines", 10)
+    n_today = sum(1 for v in sent_alerts.values() if v.get("d") == today() and v.get("n"))
+    parts = [f"<h3>📊 Riepilogo Pokémon del {now().strftime('%d/%m')}</h3>",
+             f"<p>Occasioni notificate oggi: {n_today} (dettagli con /oggi)</p>"]
+    rows = [(f"{link(n['url'], esc(n['name']))} " + esc(" ".join(
+                v for v in (n["condition"], lang_flag(n["language"]), "Rev." if n["reverse"] else "") if v)),
+             f"<b>{eur(n['price'])}</b>", eur(n["ref"]), f"<b>+{eur(n['profit'])}</b>")
+            for n in best_near_deals(near)[:n_max]]
+    if rows:
+        parts += ["<p><b>👀 Quasi occasioni</b>, ancora in vendita</p>",
+                  rich_table(rows, ("Carta", "Compri", "Rivendi", "Netto"), ("left", "right", "right", "right"))]
+    moves = price_moves(index, history, cfg)
+    for title, group in (("📈 In salita", sorted((m for m in moves if m[0] > 0), key=lambda m: -m[0])),
+                         ("📉 In discesa", sorted((m for m in moves if m[0] < 0), key=lambda m: m[0]))):
+        if group:
+            parts += [f"<p><b>{title}</b> in 7 giorni (trend Cardmarket)</p>",
+                      rich_table([(esc(label), eur(old), f"<b>{eur(cur)}</b>", f"{change:+d}%")
+                                  for change, label, old, cur in group[:n_max]],
+                                 ("Carta", "Prima", "Ora", "Var."), ("left", "right", "right", "right"))]
+    if not moves:
+        parts.append(f"<p>Nessuna carta salita o scesa di più del {cfg['move_pct']}% in una settimana.</p>")
+    if rows:
+        parts.append(f"<footer>Quasi occasioni: almeno {eur(settings['near_min_profit'])} netti, ma sotto"
+                     f" {eur(settings['min_profit'])} o sotto il {settings['min_pct']}%</footer>")
+    return rich_text(parts)
+
+
 def best_near_deals(near):
     """Una riga per versione di carta (la copia più conveniente), prima il
     guadagno più alto."""
@@ -448,9 +587,9 @@ def build_daily_summary(index, history, sent_alerts, cfg, near=None, settings=No
     return text
 
 
-def _summary_text(index, history, sent_alerts, cfg, near=None, settings=None):
-    """Carte salite/scese di più rispetto a 7 giorni fa + occasioni del giorno
-    + quasi occasioni ancora in vendita."""
+def price_moves(index, history, cfg):
+    """[(variazione %, carta, prezzo 7 giorni fa, prezzo di oggi)] delle carte
+    salite o scese di almeno move_pct%."""
     d = today()
     labels = {}
     for exp in index["expansions"].values():
@@ -469,6 +608,14 @@ def _summary_text(index, history, sent_alerts, cfg, near=None, settings=None):
         if abs(change) >= cfg["move_pct"]:
             label = labels[bp_id]
             moves.append((change, label, old, cur))
+    return moves
+
+
+def _summary_text(index, history, sent_alerts, cfg, near=None, settings=None):
+    """Carte salite/scese di più rispetto a 7 giorni fa + occasioni del giorno
+    + quasi occasioni ancora in vendita."""
+    d = today()
+    moves = price_moves(index, history, cfg)
     n_today = sum(1 for v in sent_alerts.values() if v.get("d") == d and v.get("n"))
     lines = [f"📊 <b>Riepilogo Pokémon del {now().strftime('%d/%m')}</b>",
              f"Occasioni notificate oggi: {n_today} (dettagli con /oggi)"]
@@ -530,6 +677,13 @@ class Notifier:
             self.stop_said = True
         return False
 
+    def deliver(self, rich, text, image_url=None):
+        """Prima il messaggio strutturato; se Telegram lo rifiuta, lo stesso come testo."""
+        ok = len(rich) <= RICH_MAX_CHARS and self.tg.send_rich(rich)
+        self.bot_state.setdefault("last_formats", {})["tabella" if ok else "testo"] = (
+            now().isoformat(timespec="seconds"))
+        return ok or self.tg.send(text, image_url=image_url)
+
     def send(self, deals_by_card):
         self.found += sum(len(v) for v in deals_by_card.values())
         if self.bot_state["paused"]:
@@ -543,7 +697,8 @@ class Notifier:
                 if not self._can_send():
                     return
                 shown = deals[i:i + MAX_LISTINGS_PER_MESSAGE]
-                if not self.tg.send(format_message(card, shown), image_url=shown[0].get("image")):
+                if not self.deliver(format_deals_rich(card, shown), format_message(card, shown),
+                                    shown[0].get("image")):
                     self.fails += 1
                     print(f"  Messaggio non partito ({card}): verrà ritentato al prossimo giro.")
                     continue
@@ -560,27 +715,12 @@ class Notifier:
 
 # ---------------------------------------------------------------------------
 
-def main():
-    dry_run = "--dry-run" in sys.argv
-    ct_token = os.environ.get("CARDTRADER_TOKEN")
-    tg_token = os.environ.get("TELEGRAM_BOT_TOKEN")
-    tg_chat = os.environ.get("TELEGRAM_CHAT_ID")
-    required = [("CARDTRADER_TOKEN", ct_token)]
-    if not dry_run:
-        required += [("TELEGRAM_BOT_TOKEN", tg_token), ("TELEGRAM_CHAT_ID", tg_chat)]
-    missing_env = [n for n, v in required if not v]
-    if missing_env:
-        sys.exit(f"Errore: variabili d'ambiente mancanti: {', '.join(missing_env)}")
-
-    config = load_json(CONFIG_FILE, None)
-    if config is None:
-        sys.exit("config.json non trovato!")
+def load_cards(config):
+    """(indice con le carte in più, quante sono quelle in più, prezzi, ore dei prezzi)."""
     index = load_json(INDEX_FILE, None)
     if not isinstance(index, dict) or index.get("version") != INDEX_VERSION:
         sys.exit("cards_index.json mancante o nel formato vecchio: esegui build_card_index.py")
-
     n_extra = merge_extra(index, load_json(EXTRA_INDEX_FILE, None))
-
     prices_file = load_json(LISTINO_FILE, None)
     if not isinstance(prices_file, dict) or not prices_file.get("cards") or too_old(prices_file):
         print("Listino Cardmarket mancante o troppo vecchio: uso i prezzi TCGdex.")
@@ -592,18 +732,13 @@ def main():
         age_h = (now() - datetime.fromisoformat(prices_file["updated"])).total_seconds() / 3600
     except (KeyError, ValueError, TypeError):
         age_h = None
+    return index, n_extra, prices, age_h
 
-    bot_state = load_bot_state()
-    sent_alerts = load_sent_alerts()
-    history = load_json(HISTORY_FILE, {})
-    # vecchio formato (mediane Cardtrader per lingua "id:en"): non serve più
-    history = {k: v for k, v in history.items() if ":" not in k}
-    tg = Telegram(tg_token, tg_chat, dry_run)
-    notif = config.get("notifications", {})
-    ph = config.get("price_history", {})
-    crit = config["deal_criteria"]
 
-    settings = {
+def build_settings(config, bot_state):
+    """Le regole delle occasioni, lette da config.json e dai comandi Telegram."""
+    crit, notif = config["deal_criteria"], config.get("notifications", {})
+    return {
         "sell_price": crit.get("sell_price", "low"),
         "fee_pct": crit.get("cardmarket_fee_pct", 5),
         "extra_cost": crit.get("extra_cost_per_card_eur", 0.5),
@@ -619,6 +754,33 @@ def main():
         "min_condition_rank": condition_rank(config.get("min_condition", "Slightly Played")),
         "renotify_pct": notif.get("renotify_if_cheaper_pct", 10),
     }
+
+
+def main():
+    dry_run = "--dry-run" in sys.argv
+    ct_token = os.environ.get("CARDTRADER_TOKEN")
+    tg_token = os.environ.get("TELEGRAM_BOT_TOKEN")
+    tg_chat = os.environ.get("TELEGRAM_CHAT_ID")
+    required = [("CARDTRADER_TOKEN", ct_token)]
+    if not dry_run:
+        required += [("TELEGRAM_BOT_TOKEN", tg_token), ("TELEGRAM_CHAT_ID", tg_chat)]
+    missing_env = [n for n, v in required if not v]
+    if missing_env:
+        sys.exit(f"Errore: variabili d'ambiente mancanti: {', '.join(missing_env)}")
+
+    config = load_json(CONFIG_FILE, None)
+    if config is None:
+        sys.exit("config.json non trovato!")
+    index, n_extra, prices, age_h = load_cards(config)
+    bot_state = load_bot_state()
+    settings = build_settings(config, bot_state)
+    sent_alerts = load_sent_alerts()
+    history = load_json(HISTORY_FILE, {})
+    # vecchio formato (mediane Cardtrader per lingua "id:en"): non serve più
+    history = {k: v for k, v in history.items() if ":" not in k}
+    tg = Telegram(tg_token, tg_chat, dry_run)
+    notif = config.get("notifications", {})
+    ph = config.get("price_history", {})
 
     stopped = stopped_message(bot_state, config.get("health", {}))
     if stopped and tg.send(stopped):
@@ -651,6 +813,7 @@ def main():
         if success:
             bot_state["last_run_at"] = now().isoformat(timespec="seconds")
             bot_state["failures_in_a_row"] = 0
+            bot_state["max_listing_id"] = stats.get("max_id", 0)
         save_json(BOT_STATE_FILE, bot_state)
 
     def stop_on_sigterm(signum, frame):
@@ -694,6 +857,11 @@ def scan(expansions, client, settings, sent_alerts, history, prices, notifier, s
                 break
             continue
         errors_in_a_row = 0
+        if i <= max(1, len(expansions) // 10):
+            # numero di inserzione più alto all'inizio del giro: quelle con un
+            # numero più basso c'erano già (serve a verifica.py)
+            ids = [p["id"] for lst in products.values() for p in lst if isinstance(p.get("id"), int)]
+            stats["max_id"] = max(ids + [stats.get("max_id", 0)])
         for lst in products.values():
             for p in lst:
                 lg = get_language(p) or "?"
@@ -740,8 +908,8 @@ def scan(expansions, client, settings, sent_alerts, history, prices, notifier, s
         summary_cfg = config.get("daily_summary", {})
         if (summary_cfg and bot_state.get("last_summary_date") != today()
                 and now().hour >= summary_cfg.get("hour", 20)):
-            if tg.send(build_daily_summary(index, history, sent_alerts, summary_cfg,
-                                           stats["near"], settings)):
+            args = (index, history, sent_alerts, summary_cfg, stats["near"], settings)
+            if notifier.deliver(build_summary_rich(*args), build_daily_summary(*args)):
                 bot_state["last_summary_date"] = today()
                 print("  -> Inviato il riepilogo giornaliero")
 

@@ -111,6 +111,25 @@ class Telegram:
             return False
         return True
 
+    def send_rich(self, content, _retry=True):
+        """Messaggio "ricco" (schede e tabelle, metodo sendRichMessage).
+        True se inviato; False se rifiutato, così chi chiama può mandare testo."""
+        if self.dry_run:
+            print("----- [dry-run] messaggio Telegram con tabella -----\n" + content + "\n")
+            return True
+        try:
+            resp = self._call("sendRichMessage", chat_id=self.chat_id, rich_message={"html": content})
+        except requests.RequestException as e:
+            print(f"  ! Errore invio tabella Telegram: {e}")
+            return False
+        if resp.status_code == 429 and _retry:
+            time.sleep(retry_after(resp))
+            return self.send_rich(content, _retry=False)
+        if resp.status_code != 200:
+            print(f"  ! Tabella rifiutata da Telegram: {resp.status_code} {resp.text[:300]}")
+            return False
+        return True
+
     def get_updates(self, offset):
         resp = self._call("getUpdates", offset=offset, timeout=0, allowed_updates=["message"])
         resp.raise_for_status()
