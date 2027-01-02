@@ -2,5 +2,8 @@
   "paused": false,
   "overrides": {},
   "telegram_offset": 0,
-  "last_summary_date": "2027-01-01"
+  "last_summary_date": "2027-01-01",
+  "last_run_at": "2027-01-02T08:11:13+01:00",
+  "failures_in_a_row": 0,
+  "max_listing_id": 484446267
 }
