@@ -31,6 +31,18 @@ def retry_after_seconds(value, default=10, cap=60):
     return min(max(wait, 1.0), cap)
 
 
+def products_by_languages(client, expansion_id, languages):
+    """Inserzioni di un'espansione chieste una lingua alla volta, {carta: [..]}.
+    La risposta con tutte le lingue insieme resta ferma per molte ore (dal 30/12
+    al 02/01/2027 si aggiornava solo la sera); quelle per lingua sono più recenti."""
+    merged = {}
+    for language in sorted(languages):
+        for bp_id, products in client.get_marketplace_products_by_expansion(expansion_id, language=language).items():
+            group = merged.setdefault(bp_id, {})
+            group.update((p.get("id"), p) for p in products)
+    return {bp_id: list(group.values()) for bp_id, group in merged.items()}
+
+
 class CardTraderClient:
     def __init__(self, token: str, request_delay: float = 0.6):
         self.session = requests.Session()

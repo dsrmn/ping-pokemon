@@ -48,7 +48,7 @@ import time
 from datetime import datetime, timedelta
 from urllib.parse import quote_plus
 
-from cardtrader_api import CardTraderClient
+from cardtrader_api import CardTraderClient, products_by_languages
 from state import (TZ, CONFIG_FILE, HISTORY_FILE, SENT_ALERTS_FILE, BOT_STATE_FILE,
                    now, today, load_json, save_json, load_bot_state, load_sent_alerts,
                    prune_sent_alerts, effective_profit, effective_min_reference)
@@ -788,7 +788,8 @@ def main():
         bot_state["last_run_at"] = now().isoformat(timespec="seconds")
 
     SELL_LABEL[0] = settings["sell_price"]
-    client = CardTraderClient(ct_token)
+    # due richieste per espansione (inglese e giapponese): pausa più corta
+    client = CardTraderClient(ct_token, request_delay=0.3)
     # le espansioni senza nemmeno un prezzo (es. set cinesi) non si scaricano
     expansions = {k: e for k, e in index["expansions"].items() if any(b in prices for b in e["blueprints"])}
     n_bp = sum(len(e["blueprints"]) for e in expansions.values())
@@ -814,6 +815,10 @@ def main():
             bot_state["last_run_at"] = now().isoformat(timespec="seconds")
             bot_state["failures_in_a_row"] = 0
             bot_state["max_listing_id"] = stats.get("max_id", 0)
+            if stats.get("newest_id") != bot_state.get("newest_listing_id"):
+                # da quando i dati di Cardtrader sono fermi (se lo sono)
+                bot_state["newest_listing_id"] = stats.get("newest_id")
+                bot_state["newest_listing_since"] = bot_state["last_run_at"]
         save_json(BOT_STATE_FILE, bot_state)
 
     def stop_on_sigterm(signum, frame):
@@ -844,7 +849,7 @@ def scan(expansions, client, settings, sent_alerts, history, prices, notifier, s
         if i % 25 == 0 or i == len(expansions):
             print(f"  ...controllate {i}/{len(expansions)} espansioni")
         try:
-            products = client.get_marketplace_products_by_expansion(int(exp_id))
+            products = products_by_languages(client, int(exp_id), settings["languages"])
         except Exception as e:
             print(f"  ! Errore recuperando le inserzioni di {exp['name']}: {e}")
             errors += 1
@@ -857,11 +862,12 @@ def scan(expansions, client, settings, sent_alerts, history, prices, notifier, s
                 break
             continue
         errors_in_a_row = 0
+        ids = [p["id"] for lst in products.values() for p in lst if isinstance(p.get("id"), int)]
+        stats["newest_id"] = max(ids + [stats.get("newest_id", 0)])
         if i <= max(1, len(expansions) // 10):
             # numero di inserzione più alto all'inizio del giro: quelle con un
             # numero più basso c'erano già (serve a verifica.py)
-            ids = [p["id"] for lst in products.values() for p in lst if isinstance(p.get("id"), int)]
-            stats["max_id"] = max(ids + [stats.get("max_id", 0)])
+            stats["max_id"] = stats["newest_id"]
         for lst in products.values():
             for p in lst:
                 lg = get_language(p) or "?"

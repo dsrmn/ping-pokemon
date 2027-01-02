@@ -29,8 +29,11 @@ MARKET = {
 }
 
 
+DIRETTE = {}     # inserzioni che si vedono solo chiedendo la carta da sola
+
+
 class FakeCT:
-    def __init__(self, token=None): pass
+    def __init__(self, token=None, request_delay=0): pass
     def get_pokemon_game_id(self): return 5
     def get_expansions(self, gid):
         return [{"id": 100, "game_id": 5, "name": "Obsidian Flames", "code": "obf"},
@@ -45,7 +48,12 @@ class FakeCT:
                       {"id": 5, "name": "Booster Box"}],
                 200: [{"id": 6, "name": "Charizard", "fixed_properties": {"pokemon_rarity": "Rare Holo"}}]}[eid]
     def get_marketplace_products_by_expansion(self, eid, language=None):
-        return MARKET.get(eid, {})
+        # come Cardtrader: la risposta con tutte le lingue insieme è vecchia
+        assert language, "le inserzioni si chiedono una lingua alla volta"
+        return {b: [p for p in l if p["properties_hash"]["pokemon_language"] == language]
+                for b, l in MARKET.get(eid, {}).items()}
+    def get_marketplace_products(self, bp_id, language=None):
+        return [p for m in MARKET.values() for p in m.get(bp_id, [])] + DIRETTE.get(bp_id, [])
 
 
 class FakeTG:
@@ -452,7 +460,12 @@ import verifica  # noqa: E402
 verifica.CardTraderClient = FakeCT
 monitor.main()
 bs3 = state.load_bot_state()
-assert bs3["max_listing_id"] == max(p["id"] for l in MARKET[100].values() for p in l), bs3
+ids_mercato = [p["id"] for l in MARKET[100].values() for p in l if p["properties_hash"]["pokemon_language"] in ("en", "jp")]
+assert bs3["max_listing_id"] == bs3["newest_listing_id"] == max(ids_mercato), bs3
+_since = bs3["newest_listing_since"]
+monitor.main()
+assert state.load_bot_state()["newest_listing_since"] == _since        # dati fermi: la data non cambia
+bs3 = state.load_bot_state()
 verifica.take_photo()
 foto = json.load(open("verifica.json"))
 assert foto["expansions"] == 1 and foto["deals"] and {x["status"] for x in foto["deals"]} == {"segnalata"}, foto
@@ -465,6 +478,13 @@ foto["deals"][0]["status"] = "persa"
 foto["skipped"] = [[10.0, 50, "N's Zorua", "Pokémon Center", 40.0, 60.0, "en"]]
 assert verifica.build_report(foto, sa4, bs3, 10)[1] == []             # segnalata nel frattempo
 rap, perse = verifica.build_report(foto, {}, bs3, 10)
+assert foto["direct_cards"] >= 1 and foto["direct_new"] == foto["direct_deals"] == 0, foto
+# un'occasione che la risposta per espansione non mostra: la trova il controllo diretto
+DIRETTE[1] = [prod(99999, 1, 20)]
+verifica.take_photo()
+foto2 = json.load(open("verifica.json"))
+assert foto2["direct_new"] == foto2["direct_deals"] == 1 and "1:99999" in {x["alert_key"] for x in foto2["deals"]}, foto2
+DIRETTE.clear()
 assert len(perse) == 1 and "NON SEGNALATE: 1" in rap and x["url"] in rap and "N's Zorua" in rap, rap
 print("VERIFICA QUOTIDIANA OK")
 del MARKET[100][1][-14:]

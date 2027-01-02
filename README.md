@@ -18,7 +18,9 @@ Gira da solo su GitHub Actions. Fratello di `ping-carte` (Yu-Gi-Oh!).
    prices" scarica il listino ufficiale Cardmarket (`listino.py` →
    `listino_prices.json`). I prezzi TCGdex (`cardmarket_prices.json`) restano
    come riserva e per `ping-ebay-lotti`.
-3. **Monitor** – `monitor.py` scarica le inserzioni un'espansione alla volta,
+3. **Monitor** – `monitor.py` scarica le inserzioni un'espansione alla volta e
+   una lingua alla volta (la risposta con tutte le lingue insieme resta ferma
+   per molte ore),
    calcola il prezzo di riferimento e manda le occasioni **appena trovate**,
    senza aspettare la fine del giro: un messaggio per carta, più messaggi se
    le inserzioni sono più di 5 (max `notifications.max_messages_per_run` = 500
@@ -83,7 +85,8 @@ arrivano doppi.
 
 Il workflow "Verifica quotidiana" (`verifica.py foto`) scarica il mercato per
 conto suo e controlla se ci sono occasioni in vendita che il bot non ha
-segnalato. Non manda messaggi: salva il risultato nel ramo `verifica-dati`.
+segnalato. Ricontrolla anche 250 carte una per
+una, con una risposta di Cardtrader più aggiornata. Non manda messaggi: salva il risultato nel ramo `verifica-dati`.
 `python verifica.py rapporto verifica.json` lo riassume. Lo avvia e lo legge
 Claude ogni mattina.
 
