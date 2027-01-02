@@ -397,6 +397,10 @@ assert monitor.can_give_deal({"name": "X"}, {"low": 6}, _reg)
 assert monitor.can_give_deal({"name": "X"}, {"low": 1, "low_rev": 6}, _reg)     # vale solo la reverse
 assert not monitor.can_give_deal({"name": "X"}, {"low": 5.5}, _reg)           # mai 5 € di guadagno
 assert not monitor.can_give_deal({"name": "X"}, None, _reg)
+# la stessa copia costa 100 volte tanto nella risposta della singola carta: vale l'altra
+DIRETTE[1] = [prod(602, 1, 3200), prod(950, 1, 33)]
+assert giro() == {"1:950", "1:602"} and "32,00 €" in "".join(FakeTG.sent), FakeTG.sent
+DIRETTE[1] = DIRETTE[1][1:]
 # la richiesta della singola carta non riesce: vale la risposta per espansione
 _sola = FakeCT.get_marketplace_products
 def sola_giu(self, bp_id, language=None):

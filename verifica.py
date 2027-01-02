@@ -23,7 +23,8 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 
 from cardtrader_api import CardTraderClient
-from monitor import CONFIG_FILE, SUSPICIOUS_DISCOUNT, build_settings, check_expansion, get_language, load_cards
+from monitor import (CONFIG_FILE, SUSPICIOUS_DISCOUNT, build_settings, check_expansion, fix_wrong_prices,
+                     get_language, listing_cents, load_cards)
 from state import load_bot_state, load_json, load_sent_alerts, now
 
 FILE = "verifica.json"
@@ -77,7 +78,7 @@ def take_photo():
             return
         with lock:   # le risposte sono grandi: si tengono solo occasioni e numeri delle inserzioni
             collect(exp, products)
-            seen.update((int(b), {p.get("id") for p in l if get_language(p) in settings["languages"]})
+            seen.update((int(b), listing_cents(p for p in l if get_language(p) in settings["languages"]))
                         for b, l in products.items())
             done.append(exp_id)
 
@@ -95,14 +96,15 @@ def take_photo():
         except Exception as e:
             print(f"  ! carta {bp_id}: {str(e)[:120]}")
             return None
-        exp = exp_of[bp_id]
+        exp, old = exp_of[bp_id], seen.get(int(bp_id), {})
+        fix_wrong_prices(listings, old)
         with lock:
             before = {k for k in deals if k.startswith(f"{bp_id}:")}
             for k in before:
                 del deals[k]
             collect(dict(exp, blueprints={bp_id: exp["blueprints"][bp_id]}), {int(bp_id): listings})
-            ids, old = {p.get("id") for p in listings}, seen.get(int(bp_id), set())
-            return len(ids - old), len(old - ids), sum(k.startswith(f"{bp_id}:") and k not in before for k in deals)
+            ids = listing_cents(listings)
+            return len(ids.keys() - old.keys()), len(old.keys() - ids.keys()), sum(k.startswith(f"{bp_id}:") and k not in before for k in deals)
 
     with ThreadPoolExecutor(WORKERS) as pool:
         list(pool.map(check, expansions.items()))

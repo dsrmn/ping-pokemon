@@ -857,6 +857,28 @@ def main():
           f"Messaggi: {notifier.msgs}, occasioni notificate: {notifier.total}.")
 
 
+WRONG_PRICE_RATIO = 10  # come nel bot Yu-Gi-Oh!
+
+
+def listing_cents(products):
+    """{numero inserzione: prezzo in centesimi}"""
+    return {p.get("id"): (p.get("price") or {}).get("cents") for p in products}
+
+
+def fix_wrong_prices(listings, old_cents):
+    """Dal 30/12/2026 la risposta della singola carta dà, per le copie di alcuni
+    venditori, prezzi circa 100 volte più alti di quella per espansione: per
+    quelle copie vale il prezzo della risposta per espansione."""
+    fixed = 0
+    for p in listings:
+        price, old = p.get("price") or {}, old_cents.get(p.get("id"))
+        cents = price.get("cents")
+        if isinstance(cents, (int, float)) and isinstance(old, (int, float)) and 0 < old * WRONG_PRICE_RATIO <= cents:
+            p["price"] = dict(price, cents=old)
+            fixed += 1
+    return fixed
+
+
 def refresh_cards(client, pool, products, cards, deadline, stats):
     """Chiede le carte una per una e sostituisce in products (risposta per
     espansione) le loro inserzioni. Dove la richiesta non riesce resta la
@@ -882,11 +904,11 @@ def refresh_cards(client, pool, products, cards, deadline, stats):
         elif listings is None:
             stats["direct_failed"] += 1
         else:
-            old = {p.get("id") for p in products.get(int(bp_id), [])}
-            new = {p.get("id") for p in listings}
+            old, new = listing_cents(products.get(int(bp_id), [])), listing_cents(listings)
+            stats["direct_fixed"] += fix_wrong_prices(listings, old)
             stats["direct"] += 1
-            stats["direct_new"] += len(new - old)
-            stats["direct_gone"] += len(old - new)
+            stats["direct_new"] += len(new.keys() - old.keys())
+            stats["direct_gone"] += len(old.keys() - new.keys())
             products[int(bp_id)] = listings
     return in_time
 
@@ -901,7 +923,7 @@ def scan(expansions, client, settings, sent_alerts, history, prices, notifier, s
     failure = None
     scan_cfg = config.get("scan", {})
     deadline = time.time() + scan_cfg.get("max_minutes", 75) * 60
-    stats.update(direct=0, direct_new=0, direct_gone=0, direct_failed=0, direct_errors=0)
+    stats.update(direct=0, direct_new=0, direct_gone=0, direct_failed=0, direct_fixed=0, direct_errors=0)
     # se il giro prima non ha fatto in tempo a chiedere tutte le carte, si riparte da lì
     order = list(expansions)
     first = bot_state.pop("next_expansion", None)
@@ -949,7 +971,7 @@ def scan(expansions, client, settings, sent_alerts, history, prices, notifier, s
     pool.shutdown()
     print(f"Carte chieste una per una: {stats['direct']} (non riuscite: {stats['direct_failed']}): "
           f"{stats['direct_new']} inserzioni che la risposta per espansione non aveva, "
-          f"{stats['direct_gone']} già sparite"
+          f"{stats['direct_gone']} già sparite, {stats['direct_fixed']} prezzi corretti"
           + (" · tempo finito, il prossimo giro riparte da lì" if bot_state.get("next_expansion") else ""))
     print(f"Lingue delle inserzioni scaricate: {dict(sorted(langs_seen.items(), key=lambda kv: -kv[1]))}")
     print(f"Inserzioni idonee: {stats['listings']}, di cui CT Zero: {stats['ct_zero']}")
