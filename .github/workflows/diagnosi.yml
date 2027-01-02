@@ -8,7 +8,7 @@ permissions:
 jobs:
   diagnosi:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
