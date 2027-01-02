@@ -28,6 +28,10 @@ QUASI OCCASIONE: guadagno netto di almeno daily_summary.near_deal_min_profit_eur
 ma sotto una delle due soglie. Niente messaggio singolo: finisce solo nel
 riepilogo serale.
 
+CARTA PER CARTA: la risposta di Cardtrader per espansione può restare ferma per
+ore. Le carte che valgono abbastanza da poter dare un'occasione si chiedono
+quindi anche una per una (refresh_cards) e vale quella risposta.
+
 INVIO: le occasioni partono appena trovate, un'espansione alla volta, in
 messaggi da MAX_LISTINGS_PER_MESSAGE inserzioni per carta: nessuna aspetta il
 giro dopo. Quelle che Telegram rifiuta non vengono segnate e si ritentano al
@@ -45,6 +49,7 @@ import signal
 import statistics
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from urllib.parse import quote_plus
 
@@ -188,6 +193,22 @@ def resale(cm, reverse, settings):
     return sell, net
 
 
+def max_buy_price(net, settings):
+    """Prezzo massimo d'acquisto per guadagnare almeno min_profit € e min_pct %."""
+    return min(net - settings["min_profit"], net / (1 + settings["min_pct"] / 100))
+
+
+def can_give_deal(bp, cm, settings):
+    """La carta vale abbastanza perché una sua copia possa essere un'occasione?"""
+    if not cm or (bp.get("name") or "").lower() in settings["excluded"]:
+        return False
+    for reverse in (False, True):
+        ref, net = resale(cm, reverse, settings)
+        if ref and ref >= settings["min_reference"] and max_buy_price(net, settings) > 0:
+            return True
+    return False
+
+
 def deals_for_group(bp_id, bp, exp, reverse, eligible, settings, sent_alerts, cm, stats):
     """Occasioni tra le inserzioni di UNA carta (normale o reverse holo): carte
     che, rivendute su Cardmarket, lasciano un guadagno netto sufficiente.
@@ -196,8 +217,7 @@ def deals_for_group(bp_id, bp, exp, reverse, eligible, settings, sent_alerts, cm
     ref, net = resale(cm, reverse, settings)
     if not ref or ref < settings["min_reference"]:
         return found
-    # prezzo massimo d'acquisto per guadagnare almeno min_profit € e min_pct %
-    max_price = min(net - settings["min_profit"], net / (1 + settings["min_pct"] / 100))
+    max_price = max_buy_price(net, settings)
     # per il log: la migliore inserzione CT Zero della carta, anche sotto soglia
     cands = [(x, p) for x, p, hub in eligible if hub or not settings["ct_zero_only"]]
     if cands:
@@ -788,7 +808,8 @@ def main():
         bot_state["last_run_at"] = now().isoformat(timespec="seconds")
 
     SELL_LABEL[0] = settings["sell_price"]
-    client = CardTraderClient(ct_token)
+    scan_cfg = config.get("scan", {})
+    client = CardTraderClient(ct_token, request_delay=1 / scan_cfg.get("requests_per_second", 3))
     # le espansioni senza nemmeno un prezzo (es. set cinesi) non si scaricano
     expansions = {k: e for k, e in index["expansions"].items() if any(b in prices for b in e["blueprints"])}
     n_bp = sum(len(e["blueprints"]) for e in expansions.values())
@@ -814,6 +835,10 @@ def main():
             bot_state["last_run_at"] = now().isoformat(timespec="seconds")
             bot_state["failures_in_a_row"] = 0
             bot_state["max_listing_id"] = stats.get("max_id", 0)
+            if stats.get("newest_id") != bot_state.get("newest_listing_id"):
+                # da quando i dati di Cardtrader sono fermi (se lo sono)
+                bot_state["newest_listing_id"] = stats.get("newest_id")
+                bot_state["newest_listing_since"] = bot_state["last_run_at"]
         save_json(BOT_STATE_FILE, bot_state)
 
     def stop_on_sigterm(signum, frame):
@@ -832,6 +857,40 @@ def main():
           f"Messaggi: {notifier.msgs}, occasioni notificate: {notifier.total}.")
 
 
+def refresh_cards(client, pool, products, cards, deadline, stats):
+    """Chiede le carte una per una e sostituisce in products (risposta per
+    espansione) le loro inserzioni. Dove la richiesta non riesce resta la
+    risposta per espansione. Ritorna False se è finito il tempo."""
+    def ask(bp_id):
+        if time.time() > deadline:
+            return "tempo"
+        if stats["direct_errors"] >= MAX_ERRORS_IN_A_ROW:
+            return None
+        try:
+            listings = client.get_marketplace_products(int(bp_id), language=None)
+        except Exception as e:
+            stats["direct_errors"] += 1
+            print(f"  ! Carta {bp_id}: {str(e)[:120]}")
+            return None
+        stats["direct_errors"] = 0
+        return listings
+
+    in_time = True
+    for bp_id, listings in zip(cards, pool.map(ask, cards)):
+        if listings == "tempo":
+            in_time = False
+        elif listings is None:
+            stats["direct_failed"] += 1
+        else:
+            old = {p.get("id") for p in products.get(int(bp_id), [])}
+            new = {p.get("id") for p in listings}
+            stats["direct"] += 1
+            stats["direct_new"] += len(new - old)
+            stats["direct_gone"] += len(old - new)
+            products[int(bp_id)] = listings
+    return in_time
+
+
 def scan(expansions, client, settings, sent_alerts, history, prices, notifier, stats,
          index, config, bot_state, tg):
     """Controlla tutte le espansioni, manda le occasioni e il riepilogo serale.
@@ -840,7 +899,17 @@ def scan(expansions, client, settings, sent_alerts, history, prices, notifier, s
     sample_printed = False
     errors = errors_in_a_row = 0
     failure = None
-    for i, (exp_id, exp) in enumerate(expansions.items(), 1):
+    scan_cfg = config.get("scan", {})
+    deadline = time.time() + scan_cfg.get("max_minutes", 75) * 60
+    stats.update(direct=0, direct_new=0, direct_gone=0, direct_failed=0, direct_errors=0)
+    # se il giro prima non ha fatto in tempo a chiedere tutte le carte, si riparte da lì
+    order = list(expansions)
+    first = bot_state.pop("next_expansion", None)
+    if first in expansions:
+        order = order[order.index(first):] + order[:order.index(first)]
+    pool = ThreadPoolExecutor(scan_cfg.get("parallel_requests", 4))
+    for i, exp_id in enumerate(order, 1):
+        exp = expansions[exp_id]
         if i % 25 == 0 or i == len(expansions):
             print(f"  ...controllate {i}/{len(expansions)} espansioni")
         try:
@@ -857,11 +926,15 @@ def scan(expansions, client, settings, sent_alerts, history, prices, notifier, s
                 break
             continue
         errors_in_a_row = 0
+        cards = [b for b, bp in exp["blueprints"].items() if can_give_deal(bp, prices.get(b), settings)]
+        if not refresh_cards(client, pool, products, cards, deadline, stats):
+            bot_state.setdefault("next_expansion", exp_id)
+        ids = [p["id"] for lst in products.values() for p in lst if isinstance(p.get("id"), int)]
+        stats["newest_id"] = max(ids + [stats.get("newest_id", 0)])
         if i <= max(1, len(expansions) // 10):
             # numero di inserzione più alto all'inizio del giro: quelle con un
             # numero più basso c'erano già (serve a verifica.py)
-            ids = [p["id"] for lst in products.values() for p in lst if isinstance(p.get("id"), int)]
-            stats["max_id"] = max(ids + [stats.get("max_id", 0)])
+            stats["max_id"] = stats["newest_id"]
         for lst in products.values():
             for p in lst:
                 lg = get_language(p) or "?"
@@ -873,6 +946,11 @@ def scan(expansions, client, settings, sent_alerts, history, prices, notifier, s
                 sample_printed = True
         notifier.send(check_expansion(exp, products, settings, sent_alerts, history, prices, stats))
 
+    pool.shutdown()
+    print(f"Carte chieste una per una: {stats['direct']} (non riuscite: {stats['direct_failed']}): "
+          f"{stats['direct_new']} inserzioni che la risposta per espansione non aveva, "
+          f"{stats['direct_gone']} già sparite"
+          + (" · tempo finito, il prossimo giro riparte da lì" if bot_state.get("next_expansion") else ""))
     print(f"Lingue delle inserzioni scaricate: {dict(sorted(langs_seen.items(), key=lambda kv: -kv[1]))}")
     print(f"Inserzioni idonee: {stats['listings']}, di cui CT Zero: {stats['ct_zero']}")
     print(f"Carte senza prezzo Cardmarket (saltate): {stats['no_cm']}; "

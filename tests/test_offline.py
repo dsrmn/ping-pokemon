@@ -29,8 +29,13 @@ MARKET = {
 }
 
 
+DIRETTE = {}     # {carta: inserzioni} diverse chiedendo la carta da sola
+CHIESTE = []     # carte chieste da sole
+
+
 class FakeCT:
-    def __init__(self, token=None): pass
+    SOLE = None
+    def __init__(self, token=None, request_delay=0): pass
     def get_pokemon_game_id(self): return 5
     def get_expansions(self, gid):
         return [{"id": 100, "game_id": 5, "name": "Obsidian Flames", "code": "obf"},
@@ -45,7 +50,13 @@ class FakeCT:
                       {"id": 5, "name": "Booster Box"}],
                 200: [{"id": 6, "name": "Charizard", "fixed_properties": {"pokemon_rarity": "Rare Holo"}}]}[eid]
     def get_marketplace_products_by_expansion(self, eid, language=None):
-        return MARKET.get(eid, {})
+        # come Cardtrader: la risposta per espansione è vecchia
+        return dict(MARKET.get(eid, {}))
+    def get_marketplace_products(self, bp_id, language=None):
+        CHIESTE.append(bp_id)
+        if bp_id in DIRETTE:
+            return DIRETTE[bp_id]
+        return self.SOLE.get(bp_id, []) if self.SOLE else [p for m in MARKET.values() for p in m.get(bp_id, [])]
 
 
 class FakeTG:
@@ -369,6 +380,40 @@ FakeCT.get_marketplace_products_by_expansion = _exps
 open("cards_index.json", "w").write(_idx0)
 print("GIRO INTERROTTO OK")
 
+# --- carta per carta: la risposta per espansione può essere ferma da ore ---------
+_sa = open("sent_alerts.json").read()
+def giro():
+    FakeTG.sent = []
+    CHIESTE.clear()
+    open("sent_alerts.json", "w").write(prima)
+    monitor.main()
+    return set(json.load(open("sent_alerts.json"))) - set(json.loads(prima))
+# 1:601-606 e 1:99 già vendute, 1:950 appena caricata: conta la risposta della singola carta
+DIRETTE[1] = [p for p in MARKET[100][1] if p["price"]["cents"] >= 9000] + [prod(950, 1, 33)]
+assert giro() == {"1:950"}, FakeTG.sent
+assert 1 in CHIESTE and 3 not in CHIESTE, CHIESTE          # Pikachu ex è tra le carte escluse
+_reg = monitor.build_settings(json.load(open("config.json")), {"overrides": {}})
+assert monitor.can_give_deal({"name": "X"}, {"low": 6}, _reg)
+assert monitor.can_give_deal({"name": "X"}, {"low": 1, "low_rev": 6}, _reg)     # vale solo la reverse
+assert not monitor.can_give_deal({"name": "X"}, {"low": 5.5}, _reg)           # mai 5 € di guadagno
+assert not monitor.can_give_deal({"name": "X"}, None, _reg)
+# la richiesta della singola carta non riesce: vale la risposta per espansione
+_sola = FakeCT.get_marketplace_products
+def sola_giu(self, bp_id, language=None):
+    raise RuntimeError("503 Service Unavailable")
+FakeCT.get_marketplace_products = sola_giu
+assert giro() == tutte
+FakeCT.get_marketplace_products = _sola
+# tempo finito: il giro dopo riparte dalla prima espansione non completata
+_c = json.load(open("config.json"))
+json.dump({**_c, "scan": {"max_minutes": -1}}, open("config.json", "w"))
+assert giro() == tutte and not CHIESTE and state.load_bot_state()["next_expansion"] == "100"
+json.dump(_c, open("config.json", "w"))
+assert giro() == {"1:950"} and "next_expansion" not in state.load_bot_state()
+DIRETTE.clear()
+open("sent_alerts.json", "w").write(_sa)
+print("CARTA PER CARTA OK")
+
 # --- salute: bot fermo e giri falliti --------------------------------------------
 from datetime import timedelta  # noqa: E402
 def fermo(minuti):
@@ -452,7 +497,12 @@ import verifica  # noqa: E402
 verifica.CardTraderClient = FakeCT
 monitor.main()
 bs3 = state.load_bot_state()
-assert bs3["max_listing_id"] == max(p["id"] for l in MARKET[100].values() for p in l), bs3
+ids_mercato = [p["id"] for l in MARKET[100].values() for p in l if p["properties_hash"]["pokemon_language"] in ("en", "jp")]
+assert bs3["max_listing_id"] == bs3["newest_listing_id"] == max(ids_mercato), bs3
+_since = bs3["newest_listing_since"]
+monitor.main()
+assert state.load_bot_state()["newest_listing_since"] == _since        # dati fermi: la data non cambia
+bs3 = state.load_bot_state()
 verifica.take_photo()
 foto = json.load(open("verifica.json"))
 assert foto["expansions"] == 1 and foto["deals"] and {x["status"] for x in foto["deals"]} == {"segnalata"}, foto
@@ -465,6 +515,15 @@ foto["deals"][0]["status"] = "persa"
 foto["skipped"] = [[10.0, 50, "N's Zorua", "Pokémon Center", 40.0, 60.0, "en"]]
 assert verifica.build_report(foto, sa4, bs3, 10)[1] == []             # segnalata nel frattempo
 rap, perse = verifica.build_report(foto, {}, bs3, 10)
+assert foto["direct_cards"] >= 1 and foto["direct_new"] == foto["direct_deals"] == 0, foto
+# un'occasione che la risposta per espansione non mostra: la trova il controllo diretto
+DIRETTE[1] = [prod(99999, 1, 20)]
+verifica.take_photo()
+foto2 = json.load(open("verifica.json"))
+assert foto2["direct_new"] == foto2["direct_deals"] == 1, foto2
+# e le copie già vendute non contano come perse
+assert [x["alert_key"] for x in foto2["deals"] if x["alert_key"].startswith("1:")] == ["1:99999"], foto2
+DIRETTE.clear()
 assert len(perse) == 1 and "NON SEGNALATE: 1" in rap and x["url"] in rap and "N's Zorua" in rap, rap
 print("VERIFICA QUOTIDIANA OK")
 del MARKET[100][1][-14:]
@@ -479,6 +538,10 @@ assert cardtrader_api.retry_after_seconds("7") == 7
 assert cardtrader_api.retry_after_seconds("1.5") == 1.5
 assert cardtrader_api.retry_after_seconds("Wed, 21 Oct 2026 07:28:00 GMT") == 10
 assert cardtrader_api.retry_after_seconds(None) == 10
+# dopo un "troppe richieste" il ritmo si dimezza, al massimo fino a una richiesta ogni 2 secondi
+_ct = cardtrader_api.CardTraderClient("x", request_delay=0.5)
+_ct.slow_down(); assert _ct.request_delay == 1
+_ct.slow_down(); _ct.slow_down(); assert _ct.request_delay == 2
 assert cardtrader_api.retry_after_seconds("3600") == 60
 print("RETRY-AFTER OK")
 # --- prezzi Cardmarket: una carta in errore non ferma l'aggiornamento ----------
@@ -590,8 +653,9 @@ class CT2(FakeCT):
                 for i, n, r, m in BPS]
     def get_marketplace_products_by_expansion(self, eid, language=None):
         assert eid == 300, "i set cinesi non si scaricano"
-        return {3: [prod(1, 3, 10), prod(2, 3, 30), prod(3, 3, 31), prod(4, 3, 32)],
-                5: [prod(5, 5, 6), prod(6, 5, 30), prod(7, 5, 31)]}
+        return self.SOLE
+    SOLE = {3: [prod(1, 3, 10), prod(2, 3, 30), prod(3, 3, 31), prod(4, 3, 32)],
+            5: [prod(5, 5, 6), prod(6, 5, 30), prod(7, 5, 31)]}
 GUIDE = {11: {"low": 50, "trend": 60}, 12: {"low": .02, "trend": .1}, 13: {"low": 20, "trend": 25},
          14: {"low": 400, "trend": 450}, 15: listino.convert({"low": 115, "trend": 13})}
 listino.download_guide = lambda: GUIDE

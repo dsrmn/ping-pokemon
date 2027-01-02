@@ -62,6 +62,11 @@
     "renotify_if_cheaper_pct": 10,
     "forget_after_days": 60
   },
+  "scan": {
+    "requests_per_second": 3,
+    "parallel_requests": 4,
+    "max_minutes": 75
+  },
   "health": {
     "max_gap_minutes": 180
   }
