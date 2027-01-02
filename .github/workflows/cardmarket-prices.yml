@@ -35,11 +35,16 @@ jobs:
       - name: Scarica i prezzi Cardmarket da TCGdex
         run: python update_cardmarket_prices.py
 
+      - name: Aggiorna il registro permanente dei prezzi e le tendenze
+        continue-on-error: true
+        run: python registro.py
+
       - name: Salva i prezzi nel repository
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           for f in cardmarket_prices.json cardmarket_unmatched.json listino_prices.json; do if [ -f "$f" ]; then git add "$f"; fi; done
+          if [ -d registro ]; then git add registro/*.csv; fi
           if ! git diff --staged --quiet; then
             git commit -m "Aggiorna prezzi Cardmarket"
             pushed=0

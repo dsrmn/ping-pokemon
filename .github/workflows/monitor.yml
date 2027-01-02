@@ -63,8 +63,15 @@ jobs:
             python monitor.py
           fi
 
+      - name: Avvisa su Telegram se qualcosa è andato storto
+        if: ${{ failure() && inputs.dry_run != true }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python health.py
+
       - name: Salva lo storico delle notifiche e l'indice
-        if: always()
+        if: ${{ always() && inputs.dry_run != true }}
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
