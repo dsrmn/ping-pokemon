@@ -1,0 +1,20 @@
+name: Diagnosi dati Cardtrader
+on:
+  push:
+    branches: [invio-occasioni]
+    paths: ["diagnosi.py"]
+permissions:
+  contents: read
+jobs:
+  diagnosi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - env:
+          CARDTRADER_TOKEN: ${{ secrets.CARDTRADER_TOKEN }}
+        run: python -u diagnosi.py
