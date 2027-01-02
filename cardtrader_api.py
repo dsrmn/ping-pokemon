@@ -7,6 +7,7 @@ Cardtrader al momento della scrittura. Se l'API restituisce 404/errori
 di formato, controlla la documentazione aggiornata su api.cardtrader.com/docs
 e aggiusta i path in questo file: è l'unico punto dove sono definiti.
 """
+import threading
 import time
 import requests
 
@@ -38,29 +39,44 @@ class CardTraderClient:
             "Authorization": f"Bearer {token}",
             "Accept": "application/json",
         })
-        # Piccolo delay tra le richieste per rispettare i rate limit
+        # Distanza minima tra l'inizio di due richieste, anche se ne partono più
+        # insieme. Il limite di Cardtrader per le inserzioni è 10 al secondo,
+        # condiviso col bot Yu-Gi-Oh! (stesso token, circa 6 al secondo).
         self.request_delay = request_delay
+        self._lock = threading.Lock()
+        self._next_start = 0.0
+
+    def _request(self, url, params):
+        with self._lock:
+            start = max(time.monotonic(), self._next_start)
+            self._next_start = start + self.request_delay
+        time.sleep(max(0, start - time.monotonic()))
+        return self.session.get(url, params=params, timeout=60)
+
+    def slow_down(self, max_delay: float = 2.0):
+        """Dopo un "troppe richieste": ritmo dimezzato per il resto del giro."""
+        with self._lock:
+            self.request_delay = max(self.request_delay, min(self.request_delay * 2, max_delay))
 
     def _get(self, path: str, params: dict | None = None):
         url = f"{BASE_URL}{path}"
         try:
-            resp = self.session.get(url, params=params, timeout=60)
+            resp = self._request(url, params)
         except requests.RequestException as e:
             # connessione caduta o troppo lenta: un secondo tentativo
             print(f"  Richiesta non riuscita ({type(e).__name__}), riprovo...")
             resp = None
-        time.sleep(self.request_delay)
         if resp is None or resp.status_code >= 500:
             # errore momentaneo del server (502/503/504): riprova una volta
             time.sleep(2)
-            resp = self.session.get(url, params=params, timeout=60)
-            time.sleep(self.request_delay)
+            resp = self._request(url, params)
         if resp.status_code == 429:
-            # Rate limited: aspetta e riprova una volta
+            # Rate limited: rallenta, aspetta e riprova una volta
+            self.slow_down()
             wait = retry_after_seconds(resp.headers.get("Retry-After"))
             print(f"  Rate limit raggiunto, attendo {wait}s...")
             time.sleep(wait)
-            resp = self.session.get(url, params=params, timeout=60)
+            resp = self._request(url, params)
         resp.raise_for_status()
         return resp.json()
 
